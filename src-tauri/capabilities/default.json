@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "description": "Capability par défaut pour la fenêtre principale",
+  "identifier": "default",
+  "permissions": [
+    "core:default",
+    "updater:default",
+    "process:allow-restart"
+  ],
+  "windows": [
+    "main"
+  ]
+}

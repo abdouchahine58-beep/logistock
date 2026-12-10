@@ -1,0 +1,11 @@
+{
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "name": "logistock",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "version": "1.0.0"
+}
