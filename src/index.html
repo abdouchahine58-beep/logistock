@@ -826,6 +826,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       .mode-menu button:hover{background:var(--green-soft)}
       .mode-menu .mcheck{width:18px;flex:0 0 auto;color:var(--green);font-weight:800;text-align:center}
       .mode-menu .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .mode-menu .mode-menu-sep{height:1px;background:var(--line);margin:6px 4px}
       /* Paramètres > Mode : onglets des modes et interrupteurs de visibilité. */
       .mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
       .mode-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px solid var(--line)}
@@ -1745,6 +1746,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         });
         return out.length ? out : defaultModes();
       }
+      /* Garde-fou anti-verrouillage : si AUCUN mode n'affiche « Paramètres »,
+         l'entrée est réaffichée dans le mode actif. Sans cela, masquer
+         Paramètres dans tous les modes (ou supprimer le dernier mode qui
+         l'affichait) rendait la gestion des modes elle-même inaccessible.
+         Appliqué à tout état entrant (chargement local, sauvegarde
+         restaurée, synchronisation) via dataFromObject. */
+      function modesShowingParametres(modes){
+        return (modes || []).filter(function(m){ return m && m.vis && m.vis.parametres !== false; }).length;
+      }
+      function healModesParametres(modes, activeModeId){
+        if (!modes || !modes.length || modesShowingParametres(modes) > 0) return false;
+        var act = null;
+        for (var i = 0; i < modes.length; i++) if (modes[i].id === activeModeId) act = modes[i];
+        (act || modes[0]).vis.parametres = true;
+        return true;
+      }
       function normalizeZoom(z){
         if (typeof z !== "number" || isNaN(z)) return 100;
         return Math.max(80, Math.min(130, Math.round(z / 10) * 10));
@@ -1857,6 +1874,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       function normalizeDashStyle(s){ return DASH_STYLE_IDS.indexOf(s) !== -1 ? s : "actuel"; }
       function dashStyleId(){ return normalizeDashStyle(typeof DB !== "undefined" ? DB.dashStyle : null); }
       function dashStyleName(id){ for (var i = 0; i < DASH_STYLES.length; i++) if (DASH_STYLES[i].id === id) return DASH_STYLES[i].name; return "Actuel"; }
+      var _modesHealed = false; // vrai si dataFromObject a dû réafficher « Paramètres » (état verrouillé réparé)
       function dataFromObject(d){
         var base = emptyData();
         if (!d || typeof d !== "object") return base;
@@ -1881,6 +1899,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         base.modes = normalizeModes(d.modes);
         base.activeModeId = typeof d.activeModeId === "string" ? d.activeModeId : "chef";
         if (!base.modes.some(function(m){ return m.id === base.activeModeId; })) base.activeModeId = base.modes[0].id;
+        if (healModesParametres(base.modes, base.activeModeId)) _modesHealed = true;
         base.uiZoom = normalizeZoom(d.uiZoom);
         base.sideHidden = d.sideHidden === true;
         base.chartStyle = normalizeChartStyle(d.chartStyle);
@@ -1911,6 +1930,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         } catch(e){ return emptyData(); }
       }
       var DB = load();
+      if (_modesHealed){ _modesHealed = false; saveLocal(); } // état verrouillé réparé : persisté immédiatement
       var _syncApplying = false; // vrai pendant l'application d'un pull : pas de re-push en boucle
       function saveLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){ toast("Enregistrement local impossible (stockage du navigateur plein ou bloqué)."); } }
       function save(){
@@ -2506,6 +2526,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       /* Si la vue courante est masquée par le mode actif, revenir au Tableau
          de bord (ou à la première vue visible). */
       function ensureViewVisible(){
+        if (ui.view !== "parametres") ui.settingsForce = false;
+        /* Ouverts via « Gérer les modes » (menu Mode), les Paramètres restent
+           affichés même si le mode actif masque l'entrée : c'est la porte de
+           secours de la gestion des modes. */
+        if (ui.view === "parametres" && ui.settingsForce) return;
         if (modeVis(viewModeKey())) return;
         if (modeVis("dashboard")){ ui.view = "dashboard"; return; }
         var k = firstVisibleNavKey();
@@ -2529,6 +2554,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         DB.activeModeId = id;
         save(); closeModeMenu(); ensureViewVisible(); render();
         toast("Mode activé : " + activeMode().name + ".");
+      }
+      /* « Gérer les modes » (menu Mode de la barre supérieure) : ouvre
+         Paramètres > Mode même si l'entrée Paramètres est masquée dans le
+         mode actif — toujours atteignable, quel que soit le mode. */
+      function openModeManager(){
+        closeModeMenu();
+        ui.view = "parametres"; ui.settingsCat = "mode"; ui.modeEditId = DB.activeModeId;
+        ui.settingsForce = true;
+        render(); window.scrollTo(0, 0); closeMobileNav();
       }
       function closeMobileNav(){
         var sb = $("sidebar"), bd = $("sideBackdrop");
@@ -2600,7 +2634,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         var mmn = $("modeMenu");
         if (mmn) mmn.innerHTML = DB.modes.map(function(m){
           return '<button type="button" data-mode-pick="' + m.id + '"><span class="mcheck">' + (m.id === DB.activeModeId ? "✓" : "") + '</span><span class="mname">' + esc(m.name) + '</span></button>';
-        }).join("");
+        }).join("") +
+          '<div class="mode-menu-sep" aria-hidden="true"></div>' +
+          '<button type="button" data-mode-manage="1"><span class="mcheck"></span><span class="mname">Gérer les modes</span></button>';
         updateUndoBtn();
         var sel = $("depotSelect");
         var q = "";
@@ -9078,7 +9114,13 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         $("main").querySelectorAll("[data-mode-vis]").forEach(function(inp){ inp.addEventListener("change", function(){
           var m = DB.modes.filter(function(x){ return x.id === ui.modeEditId; })[0];
           if (!m) return;
-          m.vis[this.getAttribute("data-mode-vis")] = this.checked;
+          var visKey = this.getAttribute("data-mode-vis");
+          if (visKey === "parametres" && !this.checked && modesShowingParametres(DB.modes) <= 1){
+            this.checked = true;
+            toast("Impossible de masquer « Paramètres » : c'est le dernier mode qui l'affiche. Affichez-le d'abord dans un autre mode.");
+            return;
+          }
+          m.vis[visKey] = this.checked;
           save(); render();
         }); });
         var mel;
@@ -9124,6 +9166,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           var m = DB.modes.filter(function(x){ return x.id === ui.modeEditId; })[0];
           if (!m) return;
           if (DB.modes.length <= 1){ toast("Impossible de supprimer le dernier mode."); return; }
+          if (m.vis && m.vis.parametres !== false && modesShowingParametres(DB.modes) <= 1){
+            toast("Impossible de supprimer ce mode : c'est le seul qui affiche « Paramètres ». Affichez « Paramètres » dans un autre mode d'abord.");
+            return;
+          }
           confirmModal("Supprimer le mode", "Supprimer définitivement le mode « " + m.name + " » ?", function(){
             var wasActive = DB.activeModeId === m.id;
             DB.modes = DB.modes.filter(function(x){ return x.id !== m.id; });
@@ -12669,6 +12715,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       $("modeBtn").addEventListener("click", function(e){ e.stopPropagation(); toggleModeMenu(); });
       $("modeMenu").addEventListener("click", function(e){
         var t = e.target;
+        if (t && t.closest && t.closest("[data-mode-manage]")){ openModeManager(); return; }
         var b = t && t.closest ? t.closest("[data-mode-pick]") : null;
         if (b) setActiveMode(b.getAttribute("data-mode-pick"));
       });
