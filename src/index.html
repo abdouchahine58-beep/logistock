@@ -1599,6 +1599,49 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       .plan-search-msg{margin:0 0 12px;font-size:15px}
       .plan-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:10px}
       .plan-legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+      .plan-stage{position:relative}
+      .plan-selbar{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card,#fff);border:1.5px solid var(--green);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:600}
+      .plan-selbar.show{display:flex}
+      .plan-selbar .sp{flex:1}
+      .btn.plan-danger{background:#cf4444;border-color:#cf4444;color:#fff;font-weight:700}
+      .plan-panel-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+      .plan-panel-head h3{margin:0;flex:1}
+      .plan-prod-head{display:flex;align-items:center;gap:8px}
+      .plan-prod-head h3{margin:0;flex:1}
+      .plan-prod-filters{display:flex;gap:6px;margin:10px 0}
+      .plan-prod-filters button{flex:1;border:1.5px solid var(--line,#d7e0e8);background:var(--card,#fff);color:inherit;border-radius:9px;padding:7px 4px;font-weight:600;cursor:pointer;font-size:13px;min-height:38px}
+      .plan-prod-filters button.on{background:var(--green);border-color:var(--green);color:#fff}
+      .plan-prod-search{width:100%;padding:9px 12px;border:1.5px solid var(--line,#d7e0e8);border-radius:9px;font-size:15px;background:var(--card,#fff);color:inherit;min-height:44px}
+      .plan-prod-list{max-height:420px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+      .plan-prod-row{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e6edf2);border-radius:10px;padding:7px 9px}
+      .plan-prod-row .ic{flex:0 0 auto;display:flex}
+      .plan-prod-row .tx{flex:1;min-width:0}
+      .plan-prod-row .cd{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .plan-prod-row .ds{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .plan-prod-row .st{font-size:12.5px;margin-top:2px}
+      .plan-badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:#f3e2c7;color:#8a5a12}
+      .plan-badge.ok{background:var(--green-soft,#e2f3e8);color:var(--green-d,#00703a)}
+      .plan-prod-row .acts{display:flex;flex-direction:column;gap:5px}
+      .plan-prod-row .acts button{border:1.5px solid var(--green);background:var(--card,#fff);color:var(--green-d,#00703a);border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:13px;min-height:34px}
+      .plan-prod-row .acts button:hover{background:var(--green);color:#fff}
+      .cinq-score{font-size:26px;font-weight:800;color:var(--green-d,#00703a)}
+      .cinq-sec{border-top:1px solid var(--line,#e6edf2);padding:10px 0 4px}
+      .cinq-sec h4{margin:0 0 6px;font-size:15px}
+      .cinq-sec h4 .jp{color:var(--green-d,#00703a)}
+      .cinq-item{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+      .cinq-item .tx{flex:1;min-width:0}
+      .cinq-item button{border:1.5px solid var(--green);background:var(--card,#fff);color:var(--green-d,#00703a);border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;font-size:13px;min-height:32px}
+      .cinq-red{display:inline-block;background:#cf4444;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12px}
+      .cinq-check{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+      .cinq-check input{width:20px;height:20px;accent-color:var(--green)}
+      .cinq-check .dt{color:var(--muted);font-size:12.5px}
+      .cinq-q{padding:6px 0;border-bottom:1px dashed var(--line,#e6edf2);font-size:14px}
+      .cinq-q .opts{display:flex;gap:6px;margin-top:4px}
+      .cinq-q .opts label{border:1.5px solid var(--line,#d7e0e8);border-radius:8px;padding:4px 12px;cursor:pointer;font-weight:600}
+      .cinq-q .opts input{accent-color:var(--green)}
+      .cinq-cfg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+      .cinq-cfg label{font-size:13px;font-weight:600;color:var(--muted)}
+      .cinq-cfg input{width:76px;padding:6px 8px;border:1.5px solid var(--line,#d7e0e8);border-radius:8px;background:var(--card,#fff);color:inherit}
       @media (max-width:900px){
         .plan-layout{flex-direction:column}
         .plan-side{flex:1 1 auto;width:100%}
@@ -1956,6 +1999,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           stockSeuils: {},
           productRefs: {},      // références manuelles par produit : clé code -> {code, designation, prix, poids, volume} (catalogue, persisté/synchronisé/Undo)
           depotCapacites: {},
+          cinqS: {},            // 5S par dépôt : depotId -> {nettoyage:{floorId:{item:dateISO}}, audits:[{date,answers,score}], alleeMin, occupationMax}
           plansDepot: {},       // plans d'entrepôt par dépôt : depotId -> {floors:[{id,name,length,width,height}], elements:[{id,type,floorId,name,x,y,w,d,rot,color,...}]} (persisté/synchronisé/Undo)
           productIcons: {},     // pictogramme choisi manuellement par produit : clé code -> {code, icon, updatedAt} ; absent = automatique selon la désignation (persisté/synchronisé/Undo)   // capacité de stockage manuelle par dépôt : depotId -> m³ (persisté/synchronisé/Undo)      // seuils minimaux de stock par produit : clé « depotId|cléCode » -> quantité seuil (alertes de stock bas) — persisté, synchronisé, couvert par Undo
           importMappings: [],   // formats d'import étrangers enregistrés (importateur flexible) : {id, nom, type ("gds"|"inventaire"), empreinte, config}
@@ -2077,6 +2121,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           o.designation = typeof e.designation === "string" ? e.designation.slice(0, 120) : "";
         }
         if (e.type === "rayonnage") o.levels = Math.round(planNum(e.levels, 4, 1, 8));
+        if (e.type === "pile" || e.type === "rayonnage") o.loc = typeof e.loc === "string" ? e.loc.slice(0, 12).toUpperCase() : "";
         return o;
       }
       function normalizePlansDepot(obj){
@@ -2167,6 +2212,39 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         });
         return out;
       }
+      function normalizeCinqS(obj){
+        var out = {};
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+        Object.keys(obj).slice(0, 200).forEach(function(depotId){
+          var o = obj[depotId];
+          if (!o || typeof o !== "object") return;
+          var nettoyage = {};
+          if (o.nettoyage && typeof o.nettoyage === "object"){
+            Object.keys(o.nettoyage).slice(0, 50).forEach(function(fid){
+              var items = o.nettoyage[fid];
+              if (!items || typeof items !== "object") return;
+              nettoyage[fid] = {};
+              Object.keys(items).slice(0, 20).forEach(function(k){
+                if (typeof items[k] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(items[k])) nettoyage[fid][k] = items[k];
+              });
+            });
+          }
+          var audits = [];
+          if (Array.isArray(o.audits)){
+            o.audits.slice(-100).forEach(function(a){
+              if (!a || typeof a !== "object" || !Array.isArray(a.answers)) return;
+              var ans = a.answers.slice(0, 10).map(function(v){ v = Math.round(num(v)); return v < 0 ? 0 : v > 2 ? 2 : v; });
+              while (ans.length < 10) ans.push(0);
+              audits.push({ date: typeof a.date === "string" ? a.date : "", answers: ans,
+                score: Math.round(ans.reduce(function(t, v){ return t + v; }, 0) / 20 * 100) });
+            });
+          }
+          out[depotId] = { nettoyage: nettoyage, audits: audits,
+            alleeMin: planNum(o.alleeMin, 2.5, 0.5, 10),
+            occupationMax: planNum(o.occupationMax, 70, 10, 100) };
+        });
+        return out;
+      }
       function dataFromObject(d){
         var base = emptyData();
         if (!d || typeof d !== "object") return base;
@@ -2194,6 +2272,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           Object.keys(d.depotCapacites).forEach(function(k){ var v = num(d.depotCapacites[k]); if (isFinite(v) && v >= 0) base.depotCapacites[k] = v; });
         }
         base.plansDepot = normalizePlansDepot(d.plansDepot);
+        base.cinqS = normalizeCinqS(d.cinqS);
         base.productIcons = normalizeProductIcons(d.productIcons);
         base.importMappings = Array.isArray(d.importMappings) ? d.importMappings : [];
         base.history = Array.isArray(d.history) ? d.history : [];
@@ -2256,7 +2335,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
          zoom, rôle, PIN) ne font PAS partie des instantanés : annuler une
          opération ne les touche jamais. L'annulation elle-même n'est pas
          une opération annulable (aucun empilement lors d'une restauration). */
-      var UNDO_DATA_KEYS = ["depots","rows","imports","expeditions","inventaires","stockSnaps","stockProducts","stockSeuils","productRefs","depotCapacites","plansDepot","productIcons","importMappings","history","closures","refs","templates","monthExports"];
+      var UNDO_DATA_KEYS = ["depots","rows","imports","expeditions","inventaires","stockSnaps","stockProducts","stockSeuils","productRefs","depotCapacites","plansDepot","productIcons","cinqS","importMappings","history","closures","refs","templates","monthExports"];
       var UNDO_MAX = 20;
       function undoSnapshotData(){
         var snap = {};
@@ -14637,7 +14716,9 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         depotId: null, mode: "2d", floorId: null, selId: null,
         foundIds: [], searchMsg: "", stockCache: null, stockDepotId: null,
         view: null, /* {x,y,w} fenêtre 2D en mètres */
-        explode: 4, onlyFloor: false, three: null
+        explode: 4, onlyFloor: false, three: null,
+        prodOpen: true, prodFilter: "tous", prodQuery: "", placing: null,
+        cinqOpen: false, auditAnswers: null
       };
       /* Gabarit par défaut : l'entrepôt de San — rectangle longitudinal
          100 m × 40 m (4 000 m² par étage), 3 étages, monte-charge 1 au
@@ -14742,11 +14823,45 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         return best ? { lift: best, dist: bd } : null;
       }
       function planElLabel(depot, el){
+        var loc = el.loc ? el.loc + " · " : "";
         if (el.type === "pile" && el.code){
           var st = planPileStock(depot, el);
-          return el.code + (st ? " · " + fmt(st.qty) : "");
+          return loc + el.code + (st ? " · " + fmt(st.qty) : "");
         }
-        return el.name || PLAN_TYPES[el.type].label;
+        return loc + (el.name || PLAN_TYPES[el.type].label);
+      }
+      /* Code d'emplacement OPTIONNEL (A1, A2, B1…) : suggéré au placement,
+         librement modifiable ou effaçable, jamais obligatoire. Suggestion :
+         premier code libre dans la suite A1…A99, B1…B99, etc. */
+      function planLocSuggest(plan){
+        var used = {};
+        plan.elements.forEach(function(e){ if (e.loc) used[e.loc.toUpperCase()] = true; });
+        for (var L = 0; L < 26; L++){
+          for (var n = 1; n <= 99; n++){
+            var c = String.fromCharCode(65 + L) + n;
+            if (!used[c]) return c;
+          }
+        }
+        return "";
+      }
+      function planLocDuplicate(plan, loc, exceptId){
+        if (!loc) return null;
+        loc = loc.toUpperCase();
+        for (var i = 0; i < plan.elements.length; i++){
+          var e = plan.elements[i];
+          if (e.id !== exceptId && e.loc && e.loc.toUpperCase() === loc) return e;
+        }
+        return null;
+      }
+      function planDeleteElement(depot, plan, floor, el){
+        if (!el) return;
+        pushUndo("Plan du dépôt : suppression d'élément");
+        plan.elements = plan.elements.filter(function(e){ return e.id !== el.id; });
+        if (planUI.selId === el.id) planUI.selId = null;
+        planUI.foundIds = planUI.foundIds.filter(function(id){ return id !== el.id; });
+        logHistory("Plan du dépôt", "", "Plan du dépôt", depot.nom, "Élément supprimé : " + (el.name || el.code || PLAN_TYPES[el.type].label));
+        planAfterEdit(depot, plan, floor);
+        toast("Élément supprimé : " + (el.name || el.code || PLAN_TYPES[el.type].label) + ". Bouton Annuler pour restaurer.");
       }
       /* ---------- Vue 2D (SVG, mètres) ---------- */
       function planSnap(v){ return Math.round(v * 2) / 2; }
@@ -14837,8 +14952,27 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var drag = null;
         svg.addEventListener("pointerdown", function(evt){
           var resizeId = evt.target.getAttribute && evt.target.getAttribute("data-plan-resize");
-          var g = evt.target.closest ? evt.target.closest("[data-plan-el]") : null;
           var p = planSvgPoint(svg, evt);
+          if (planUI.placing){
+            evt.preventDefault();
+            planPlaceAt(depot, plan, floor, p.x, p.y);
+            return;
+          }
+          /* Sélection géométrique : le plus petit élément sous le clic gagne,
+             zones et allées seulement si rien d'autre n'est touché — une pile
+             posée dans une zone reste donc cliquable, et un poteau de 0,4 m
+             a une zone de clic minimale. */
+          var g = null, bestScore = null;
+          planVisibleElements(plan, floor.id).forEach(function(el){
+            var rad = -el.rot * Math.PI / 180;
+            var lx = (p.x - el.x) * Math.cos(rad) - (p.y - el.y) * Math.sin(rad);
+            var ly = (p.x - el.x) * Math.sin(rad) + (p.y - el.y) * Math.cos(rad);
+            if (Math.abs(lx) <= Math.max(el.w / 2, 1.2) && Math.abs(ly) <= Math.max(el.d / 2, 1.2)){
+              var score = ((el.type === "zone" || el.type === "allee") ? 1e6 : 0) +
+                Math.hypot(el.x - p.x, el.y - p.y) * 20 + el.w * el.d;
+              if (bestScore === null || score < bestScore){ bestScore = score; g = svg.querySelector('[data-plan-el="' + el.id + '"]'); }
+            }
+          });
           if (resizeId){
             var rel = planEl(plan, resizeId);
             if (rel){ drag = { kind: "resize", el: rel, moved: false }; pushUndo("Plan du dépôt : redimensionnement"); }
@@ -14926,7 +15060,8 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             '<p class="plan-info">Cliquez un élément du plan pour le modifier, ou ajoutez-en un depuis la palette. Glissez pour déplacer, poignée du coin pour redimensionner, molette pour zoomer, fond pour déplacer la vue.</p></div>';
         }
         var t = PLAN_TYPES[el.type];
-        var h = '<div class="plan-card plan-panel"><h3>' + esc(t.label) + '</h3>';
+        var h = '<div class="plan-card plan-panel"><div class="plan-panel-head"><h3>' + esc(t.label) + '</h3>' +
+          '<button type="button" class="btn plan-danger" id="planElDelTop">Supprimer</button></div>';
         h += '<label>Nom</label><div class="row"><input id="planElName" type="text" value="' + esc(el.name) + '" placeholder="' + esc(t.label) + '"></div>';
         h += '<div class="row"><div><label>X (m)</label><input id="planElX" type="number" step="0.5" value="' + el.x + '"></div>' +
              '<div><label>Y (m)</label><input id="planElY" type="number" step="0.5" value="' + el.y + '"></div></div>';
@@ -14936,6 +15071,9 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
              '<div><label>Étage</label><select id="planElFloor">' + plan.floors.map(function(f){
                return '<option value="' + f.id + '"' + (f.id === el.floorId ? " selected" : "") + '>' + esc(f.name) + '</option>';
              }).join("") + '</select></div></div>';
+        if (el.type === "pile" || el.type === "rayonnage"){
+          h += '<label>Emplacement (optionnel, ex. A1, B2)</label><div class="row"><input id="planElLoc" type="text" maxlength="12" value="' + esc(el.loc || "") + '" placeholder="A1, A2, B1… (laisser vide si inutile)"></div>';
+        }
         h += '<label>Couleur</label><div class="plan-swatches">' + PLAN_COLORS.map(function(c){
           return '<button type="button" data-plan-color="' + c + '" class="' + (el.color === c ? "on" : "") + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>';
         }).join("") + '</div>';
@@ -14969,7 +15107,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           h += '<p class="plan-info">' + inside.length + ' pile(s) dans la zone — stock total lié : <b>' + fmt(tot) + ' unités</b></p>';
         }
         h += '<div class="row"><button type="button" class="btn" id="planElDup">Dupliquer</button>' +
-             '<button type="button" class="btn" id="planElDel">Supprimer</button></div>';
+             '<button type="button" class="btn plan-danger" id="planElDel">Supprimer</button></div>';
         h += '</div>';
         return h;
       }
@@ -14980,15 +15118,20 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       function planRefreshPanel(depot, plan, floor){
         var side = $("planPanel");
-        if (!side) return;
-        side.innerHTML = planPanelHTML(depot, plan, floor);
-        planBindPanel(depot, plan, floor);
+        if (side){
+          side.innerHTML = planPanelHTML(depot, plan, floor);
+          planBindPanel(depot, plan, floor);
+        }
+        planRefreshSelBar(depot, plan, floor);
       }
       function planAfterEdit(depot, plan, floor){
         save();
         if (planUI.mode === "3d") planBuild3D(depot, plan);
         else planRedraw2D(depot, plan, floor);
         planRefreshPanel(depot, plan, floor);
+        planRefreshProducts(depot, plan, floor);
+        cinqRefresh(depot, plan, floor);
+        planRefreshSelBar(depot, plan, floor);
       }
       function planBindPanel(depot, plan, floor){
         var el = planUI.selId ? planEl(plan, planUI.selId) : null;
@@ -15029,17 +15172,23 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           pushUndo("Plan du dépôt : duplication");
           var copy = JSON.parse(JSON.stringify(el));
           copy.id = uid(); copy.x = planSnap(copy.x + 2); copy.y = planSnap(copy.y + 2);
+          if (copy.loc) copy.loc = planLocSuggest(plan);
           plan.elements.push(copy);
           planUI.selId = copy.id;
           planAfterEdit(depot, plan, floor);
         });
-        var del = $("planElDel");
-        if (del) del.addEventListener("click", function(){
-          pushUndo("Plan du dépôt : suppression d'élément");
-          plan.elements = plan.elements.filter(function(e){ return e.id !== el.id; });
-          planUI.selId = null;
-          logHistory("Plan du dépôt", "", "Plan du dépôt", depot.nom, "Élément supprimé : " + (el.name || PLAN_TYPES[el.type].label));
+        ["planElDel", "planElDelTop"].forEach(function(id){
+          var del = $(id);
+          if (del) del.addEventListener("click", function(){ planDeleteElement(depot, plan, floor, el); });
+        });
+        var locInp = $("planElLoc");
+        if (locInp) locInp.addEventListener("change", function(){
+          pushUndo("Plan du dépôt : emplacement");
+          el.loc = this.value.trim().toUpperCase().slice(0, 12);
+          var dupEl = planLocDuplicate(plan, el.loc, el.id);
           planAfterEdit(depot, plan, floor);
+          if (dupEl) toast("Attention : l'emplacement " + el.loc + " est déjà utilisé par " + (dupEl.code || dupEl.name || PLAN_TYPES[dupEl.type].label) + ".");
+          else if (el.loc) toast("Emplacement : " + el.loc + ".");
         });
         if (el.type === "pile"){
           var sup = $("planPileSupport");
@@ -15104,15 +15253,416 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           });
         }
       }
+      /* ---------- Liste des produits du dépôt : chaque produit a sa place ---------- */
+      function planPlacements(plan){
+        var map = {};
+        plan.elements.forEach(function(e){
+          if (e.type === "pile" && e.productKey){
+            if (!map[e.productKey]) map[e.productKey] = [];
+            map[e.productKey].push(e);
+          }
+        });
+        return map;
+      }
+      function planProductRowsHTML(depot, plan, floor){
+        var map = planStockMap(depot);
+        var placed = planPlacements(plan);
+        var q = stripAcc(planUI.prodQuery || "").trim();
+        var keys = Object.keys(map).sort(function(a, b){ return map[a].code.localeCompare(map[b].code); });
+        var rows = [], shown = 0, total = 0, nPlaced = 0;
+        keys.forEach(function(k){
+          var p = map[k], piles = placed[k] || [];
+          total++; if (piles.length) nPlaced++;
+          if (planUI.prodFilter === "places" && !piles.length) return;
+          if (planUI.prodFilter === "nonplaces" && piles.length) return;
+          if (q && stripAcc(p.code + " " + (p.designation || "")).indexOf(q) === -1) return;
+          shown++;
+          if (rows.length >= 300) return;
+          var qty = p.reel != null ? p.reel : p.current;
+          var status;
+          if (piles.length){
+            status = piles.map(function(pile){
+              var f = planFloor(plan, pile.floorId), z = planZoneOf(plan, pile);
+              return '<span class="plan-badge ok">' + (pile.loc ? esc(pile.loc) + " · " : "") + esc(f.name) + (z ? " · " + esc(z.name || "Zone") : "") + '</span>';
+            }).join(" ");
+          } else status = '<span class="plan-badge">Non placé</span>';
+          rows.push('<div class="plan-prod-row" data-prod-row="' + esc(k) + '">' +
+            '<span class="ic">' + productIconInline(productIconFor(k, p.designation).icon, 34, "#132a3e") + '</span>' +
+            '<div class="tx"><div class="cd">' + esc(p.code) + '</div><div class="ds">' + esc(p.designation || "") + '</div>' +
+            '<div class="st">Stock : <b>' + fmt(qty) + '</b> ' + status + '</div></div>' +
+            '<div class="acts"><button type="button" data-prod-place="' + esc(k) + '">' + (piles.length ? "+ Pile" : "Placer") + '</button>' +
+            (piles.length ? '<button type="button" data-prod-voir="' + esc(k) + '">Voir</button>' : '') + '</div></div>');
+        });
+        var head = '<p class="plan-info" style="margin:6px 0 0">' + nPlaced + " / " + total + " produit(s) placé(s)" +
+          (shown > rows.length ? " — " + rows.length + " affichés, affinez la recherche" : "") + "</p>";
+        return head + (rows.length ? rows.join("") : '<p class="plan-info">Aucun produit dans cette sélection.</p>');
+      }
+      function planProductsHTML(depot, plan, floor){
+        var h = '<div class="plan-card" id="planProdCard"><div class="plan-prod-head"><h3>Produits du dépôt</h3>' +
+          '<button type="button" class="btn" id="planProdToggle">' + (planUI.prodOpen ? "Masquer" : "Afficher") + '</button></div>';
+        if (planUI.prodOpen){
+          h += '<input type="search" class="plan-prod-search" id="planProdSearch" placeholder="Rechercher un produit…" value="' + esc(planUI.prodQuery || "") + '" style="margin-top:10px">';
+          h += '<div class="plan-prod-filters">' +
+            [["tous", "Tous"], ["places", "Placés"], ["nonplaces", "Non placés"]].map(function(f){
+              return '<button type="button" data-prod-filter="' + f[0] + '" class="' + (planUI.prodFilter === f[0] ? "on" : "") + '">' + f[1] + '</button>';
+            }).join("") + '</div>';
+          h += '<p class="plan-info" style="margin:0">« Placer » puis cliquez l\u2019endroit exact sur le plan : chaque produit obtient sa pile, avec un emplacement suggéré (A1, A2…) que vous pouvez changer ou effacer.</p>';
+          h += '<div class="plan-prod-list" id="planProdList">' + planProductRowsHTML(depot, plan, floor) + '</div>';
+        }
+        return h + '</div>';
+      }
+      function planRefreshProducts(depot, plan, floor){
+        var list = $("planProdList");
+        if (list) list.innerHTML = planProductRowsHTML(depot, plan, floor);
+      }
+      function planBindProducts(depot, plan, floor){
+        var toggle = $("planProdToggle");
+        if (toggle) toggle.addEventListener("click", function(){ planUI.prodOpen = !planUI.prodOpen; render(); });
+        var search = $("planProdSearch");
+        if (search) search.addEventListener("input", function(){
+          planUI.prodQuery = this.value;
+          planRefreshProducts(depot, plan, floor);
+        });
+        document.querySelectorAll("[data-prod-filter]").forEach(function(b){
+          b.addEventListener("click", function(){
+            planUI.prodFilter = b.getAttribute("data-prod-filter");
+            document.querySelectorAll("[data-prod-filter]").forEach(function(x){ x.classList.toggle("on", x === b); });
+            planRefreshProducts(depot, plan, floor);
+          });
+        });
+        var list = $("planProdList");
+        if (!list) return;
+        list.addEventListener("click", function(evt){
+          var placeBtn = evt.target.closest ? evt.target.closest("[data-prod-place]") : null;
+          var voirBtn = evt.target.closest ? evt.target.closest("[data-prod-voir]") : null;
+          if (placeBtn){
+            var k = placeBtn.getAttribute("data-prod-place");
+            var p = planStockMap(depot)[k];
+            if (!p) return;
+            planUI.placing = { key: k, code: p.code, designation: p.designation || "" };
+            if (planUI.mode !== "2d"){ planUI.mode = "2d"; planDispose3D(); render(); }
+            else planRefreshSelBar(depot, plan, floor);
+            toast("Cliquez l'endroit du plan où placer " + p.code + " (" + floor.name + "). Échap pour annuler.");
+            var stage = $("planStage2d");
+            if (stage) stage.scrollIntoView({ block: "center", behavior: "smooth" });
+          } else if (voirBtn){
+            var piles = planPlacements(plan)[voirBtn.getAttribute("data-prod-voir")] || [];
+            if (!piles.length) return;
+            var first = piles[0];
+            planUI.floorId = first.floorId;
+            planUI.selId = first.id;
+            planUI.foundIds = piles.map(function(x){ return x.id; });
+            render();
+            if (planUI.mode === "3d") setTimeout(function(){ planFocus3D(depot, plan, first); }, 350);
+          }
+        });
+      }
+      function planPlaceAt(depot, plan, floor, x, y){
+        var placing = planUI.placing;
+        if (!placing) return;
+        pushUndo("Plan du dépôt : produit placé");
+        var el = {
+          id: uid(), type: "pile", floorId: floor.id, name: placing.code,
+          x: Math.max(1, Math.min(floor.length - 1, planSnap(x))),
+          y: Math.max(1, Math.min(floor.width - 1, planSnap(y))),
+          w: 6, d: 4, rot: 0, color: PLAN_TYPES.pile.color,
+          support: "palette", levels: 3, autoHeight: false,
+          productKey: placing.key, code: placing.code, designation: placing.designation,
+          loc: planLocSuggest(plan)
+        };
+        plan.elements.push(el);
+        planUI.selId = el.id;
+        planUI.placing = null;
+        logHistory("Plan du dépôt", "", "Plan du dépôt", depot.nom, "Produit placé : " + el.code + (el.loc ? " (" + el.loc + ")" : "") + " — " + floor.name);
+        planAfterEdit(depot, plan, floor);
+        toast(el.code + " placé sur " + floor.name + (el.loc ? " — emplacement " + el.loc + " (modifiable ou effaçable dans le panneau)" : "") + ".");
+      }
+      /* Barre de sélection visible au-dessus du plan : Supprimer toujours sous les yeux */
+      function planSelBarHTML(depot, plan, floor){
+        if (planUI.placing){
+          return '<span>Placement de <b>' + esc(planUI.placing.code) + '</b> : cliquez l\u2019endroit exact sur le plan (' + esc(floor.name) + ')</span><span class="sp"></span>' +
+            '<button type="button" class="btn" id="planPlaceCancel">Annuler</button>';
+        }
+        var el = planUI.selId ? planEl(plan, planUI.selId) : null;
+        if (!el) return "";
+        return '<span>' + esc(PLAN_TYPES[el.type].label) + ' : <b>' + esc(planElLabel(depot, el)) + '</b></span><span class="sp"></span>' +
+          '<button type="button" class="btn" id="planSelDup">Dupliquer</button>' +
+          '<button type="button" class="btn plan-danger" id="planSelDel">Supprimer</button>';
+      }
+      function planRefreshSelBar(depot, plan, floor){
+        var bar = $("planSelBar");
+        if (!bar) return;
+        bar.innerHTML = planSelBarHTML(depot, plan, floor);
+        bar.classList.toggle("show", !!bar.innerHTML);
+        var del = $("planSelDel"), dup = $("planSelDup"), cancel = $("planPlaceCancel");
+        if (del) del.addEventListener("click", function(){
+          var el = planUI.selId ? planEl(plan, planUI.selId) : null;
+          planDeleteElement(depot, plan, floor, el);
+        });
+        if (dup) dup.addEventListener("click", function(){
+          var el = planUI.selId ? planEl(plan, planUI.selId) : null;
+          if (!el) return;
+          pushUndo("Plan du dépôt : duplication");
+          var copy = JSON.parse(JSON.stringify(el));
+          copy.id = uid(); copy.x = planSnap(copy.x + 2); copy.y = planSnap(copy.y + 2);
+          if (copy.loc) copy.loc = planLocSuggest(plan);
+          plan.elements.push(copy);
+          planUI.selId = copy.id;
+          planAfterEdit(depot, plan, floor);
+        });
+        if (cancel) cancel.addEventListener("click", function(){
+          planUI.placing = null;
+          planRefreshSelBar(depot, plan, floor);
+        });
+      }
+      /* ================= 5S (système japonais) — tout le stock ================= */
+      var CINQ_NETTOYAGE = [
+        ["allees", "Allées dégagées"], ["quais", "Quais propres"],
+        ["zones", "Zones nettoyées"], ["sols", "Sols balayés"], ["dechets", "Déchets évacués"]
+      ];
+      var CINQ_QUESTIONS = [
+        ["Seiri — Trier", "Produits dormants / sans vente identifiés et isolés ?"],
+        ["Seiri — Trier", "Cartes rouges traitées chaque semaine ?"],
+        ["Seiton — Ranger", "Chaque produit a un emplacement défini sur le plan ?"],
+        ["Seiton — Ranger", "Emplacements codés et visibles (A1, B2…) ?"],
+        ["Seiso — Nettoyer", "Allées et quais propres et dégagés ?"],
+        ["Seiso — Nettoyer", "Nettoyage planifié et daté par étage ?"],
+        ["Seiketsu — Standardiser", "Largeurs d'allées respectées partout ?"],
+        ["Seiketsu — Standardiser", "Standards affichés (plan, codes, seuils) ?"],
+        ["Shitsuke — Discipline", "Audit 5S réalisé à fréquence fixe ?"],
+        ["Shitsuke — Discipline", "Écarts corrigés et suivis jusqu'à clôture ?"]
+      ];
+      function cinqFor(depotId){
+        if (!DB.cinqS) DB.cinqS = {};
+        if (!DB.cinqS[depotId]) DB.cinqS[depotId] = { nettoyage: {}, audits: [], alleeMin: 2.5, occupationMax: 70 };
+        return DB.cinqS[depotId];
+      }
+      function cinqCompute(depot, plan){
+        var cfg = cinqFor(depot.id);
+        var placed = planPlacements(plan);
+        var stockMap = planStockMap(depot);
+        /* 1. Seiri : cartes rouges = placés mais dormants (6 mois) ou sans vente ce mois */
+        var redKeys = {};
+        try { dormantData(6, depot.id).forEach(function(x){ redKeys[x.prod.key] = "Dormant depuis le " + fmtDateFr(x.last); }); } catch(e){}
+        try { sansVenteData(todayISO().slice(0, 7), depot.id).forEach(function(x){
+          if (!redKeys[x.key]) redKeys[x.key] = "Sans vente ce mois";
+        }); } catch(e){}
+        var redCards = [];
+        Object.keys(redKeys).forEach(function(k){
+          (placed[k] || []).forEach(function(pile){
+            redCards.push({ pile: pile, raison: redKeys[k] });
+          });
+        });
+        /* 2. Seiton */
+        var unplaced = Object.keys(stockMap).filter(function(k){ return !placed[k]; });
+        var noLoc = plan.elements.filter(function(e){ return e.type === "pile" && e.code && !e.loc; });
+        var locCount = {}, dupLocs = [];
+        plan.elements.forEach(function(e){
+          if (!e.loc) return;
+          var c = e.loc.toUpperCase();
+          locCount[c] = (locCount[c] || 0) + 1;
+        });
+        Object.keys(locCount).forEach(function(c){ if (locCount[c] > 1) dupLocs.push(c); });
+        /* 3. Seiso */
+        var today = todayISO(), cleanDone = 0, cleanTotal = 0;
+        plan.floors.forEach(function(f){
+          CINQ_NETTOYAGE.forEach(function(it){
+            cleanTotal++;
+            if ((cfg.nettoyage[f.id] || {})[it[0]] === today) cleanDone++;
+          });
+        });
+        /* 4. Seiketsu */
+        var violations = [];
+        plan.elements.forEach(function(e){
+          var f = planFloor(plan, e.floorId);
+          if (e.type === "allee" && Math.min(e.w, e.d) < cfg.alleeMin)
+            violations.push({ el: e, txt: "Allée « " + (e.name || "Allée") + " » : " + fmt(Math.min(e.w, e.d)) + " m < " + fmt(cfg.alleeMin) + " m (" + f.name + ")" });
+          if (e.type !== "allee" && (e.x - e.w / 2 < -0.01 || e.y - e.d / 2 < -0.01 || e.x + e.w / 2 > f.length + 0.01 || e.y + e.d / 2 > f.width + 0.01))
+            violations.push({ el: e, txt: "« " + (e.name || e.code || PLAN_TYPES[e.type].label) + " » dépasse les limites de " + f.name });
+        });
+        var occupancy = plan.floors.map(function(f){
+          var area = 0;
+          plan.elements.forEach(function(e){ if (e.type === "pile" && e.floorId === f.id) area += e.w * e.d; });
+          return { floor: f, pct: f.length * f.width ? area / (f.length * f.width) * 100 : 0 };
+        });
+        occupancy.forEach(function(o){
+          if (o.pct > cfg.occupationMax)
+            violations.push({ el: null, txt: o.floor.name + " : occupation piles " + fmt(Math.round(o.pct)) + " % > " + fmt(cfg.occupationMax) + " %" });
+        });
+        /* Scores par S + global */
+        var totalProd = Object.keys(stockMap).length;
+        var s1 = Math.max(0, 100 - redCards.length * 10);
+        var s2 = totalProd ? Math.round((totalProd - unplaced.length) / totalProd * 100) : 100;
+        var s3 = cleanTotal ? Math.round(cleanDone / cleanTotal * 100) : 100;
+        var s4 = Math.max(0, 100 - violations.length * 10);
+        var lastAudit = cfg.audits.length ? cfg.audits[cfg.audits.length - 1] : null;
+        var parts = [s1, s2, s3, s4];
+        if (lastAudit) parts.push(lastAudit.score);
+        var global = Math.round(parts.reduce(function(a, b){ return a + b; }, 0) / parts.length);
+        return { cfg: cfg, redCards: redCards, unplaced: unplaced, noLoc: noLoc, dupLocs: dupLocs,
+          cleanDone: cleanDone, cleanTotal: cleanTotal, violations: violations, occupancy: occupancy,
+          scores: [s1, s2, s3, s4], lastAudit: lastAudit, global: global, totalProd: totalProd };
+      }
+      function cinqLocateBtn(el){
+        return el ? '<button type="button" data-cinq-locate="' + el.id + '">Localiser</button>' : "";
+      }
+      function cinqHTML(depot, plan, floor){
+        var c = cinqCompute(depot, plan);
+        var cfg = c.cfg;
+        var h = '<div class="plan-card" id="planCinqCard"><div class="plan-prod-head"><h3>5S — Stock</h3>' +
+          '<span class="cinq-score">' + c.global + '<small style="font-size:14px"> / 100</small></span>' +
+          '<button type="button" class="btn" id="planCinqToggle">' + (planUI.cinqOpen ? "Masquer" : "Afficher") + '</button></div>';
+        h += '<p class="plan-info" style="margin:6px 0 0">Seiri ' + c.scores[0] + ' · Seiton ' + c.scores[1] +
+          ' · Seiso ' + c.scores[2] + ' · Seiketsu ' + c.scores[3] +
+          ' · Shitsuke ' + (c.lastAudit ? c.lastAudit.score : "—") + '</p>';
+        if (!planUI.cinqOpen) return h + '</div>';
+        /* 1 Seiri */
+        h += '<div class="cinq-sec"><h4><span class="jp">1. Seiri</span> — Trier · Cartes rouges (' + c.redCards.length + ')</h4>';
+        h += c.redCards.length ? c.redCards.map(function(r){
+          var f = planFloor(plan, r.pile.floorId);
+          return '<div class="cinq-item"><span class="cinq-red">ROUGE</span><span class="tx"><b>' + esc(r.pile.code) + '</b>' +
+            (r.pile.loc ? " · " + esc(r.pile.loc) : "") + " · " + esc(f.name) + "<br>" + esc(r.raison) + '</span>' + cinqLocateBtn(r.pile) + '</div>';
+        }).join("") : '<p class="plan-info">Aucun produit placé dormant ou sans vente.</p>';
+        h += '</div>';
+        /* 2 Seiton */
+        h += '<div class="cinq-sec"><h4><span class="jp">2. Seiton</span> — Ranger</h4>';
+        h += '<p class="plan-info" style="margin:0">Produits non placés : <b>' + c.unplaced.length + '</b> / ' + c.totalProd +
+          ' — placez-les depuis « Produits du dépôt ».</p>';
+        h += '<p class="plan-info" style="margin:4px 0 0">Piles sans code d\u2019emplacement : <b>' + c.noLoc.length + '</b>' +
+          (c.dupLocs.length ? ' · Codes en double : <b>' + esc(c.dupLocs.join(", ")) + '</b>' : '') + '</p>';
+        h += c.noLoc.slice(0, 8).map(function(e){
+          return '<div class="cinq-item"><span class="tx"><b>' + esc(e.code) + '</b> · ' + esc(planFloor(plan, e.floorId).name) + ' — sans code</span>' + cinqLocateBtn(e) + '</div>';
+        }).join("");
+        h += '</div>';
+        /* 3 Seiso */
+        h += '<div class="cinq-sec"><h4><span class="jp">3. Seiso</span> — Nettoyer (' + c.cleanDone + '/' + c.cleanTotal + ' aujourd\u2019hui)</h4>';
+        plan.floors.forEach(function(f){
+          h += '<p class="plan-info" style="margin:8px 0 2px"><b>' + esc(f.name) + '</b></p>';
+          CINQ_NETTOYAGE.forEach(function(it){
+            var date = (cfg.nettoyage[f.id] || {})[it[0]] || "";
+            h += '<label class="cinq-check"><input type="checkbox" data-cinq-clean="' + f.id + "|" + it[0] + '"' +
+              (date === todayISO() ? " checked" : "") + '> ' + it[1] +
+              (date ? ' <span class="dt">dernier : ' + fmtDateFr(date) + '</span>' : '') + '</label>';
+          });
+        });
+        h += '</div>';
+        /* 4 Seiketsu */
+        h += '<div class="cinq-sec"><h4><span class="jp">4. Seiketsu</span> — Standardiser</h4>';
+        h += '<div class="cinq-cfg"><label>Allée min. (m) <input id="cinqAlleeMin" type="number" min="0.5" max="10" step="0.5" value="' + cfg.alleeMin + '"></label>' +
+          '<label>Occupation max. (%) <input id="cinqOccMax" type="number" min="10" max="100" step="5" value="' + cfg.occupationMax + '"></label></div>';
+        h += c.occupancy.map(function(o){
+          return '<p class="plan-info" style="margin:2px 0">' + esc(o.floor.name) + ' : occupation piles <b>' + fmt(Math.round(o.pct)) + ' %</b></p>';
+        }).join("");
+        h += c.violations.length ? c.violations.map(function(v){
+          return '<div class="cinq-item"><span class="tx">' + esc(v.txt) + '</span>' + cinqLocateBtn(v.el) + '</div>';
+        }).join("") : '<p class="plan-info">Aucun écart aux standards.</p>';
+        h += '</div>';
+        /* 5 Shitsuke */
+        h += '<div class="cinq-sec"><h4><span class="jp">5. Shitsuke</span> — Discipline · Audit 5S</h4>';
+        if (!planUI.auditAnswers) planUI.auditAnswers = CINQ_QUESTIONS.map(function(){ return 0; });
+        h += CINQ_QUESTIONS.map(function(q, i){
+          return '<div class="cinq-q"><b>' + esc(q[0]) + '</b><br>' + esc(q[1]) +
+            '<div class="opts">' + [[0, "Non"], [1, "Partiel"], [2, "Oui"]].map(function(o){
+              return '<label><input type="radio" name="cinqQ' + i + '" value="' + o[0] + '"' +
+                (planUI.auditAnswers[i] === o[0] ? " checked" : "") + '> ' + o[1] + '</label>';
+            }).join("") + '</div></div>';
+        }).join("");
+        var curScore = Math.round(planUI.auditAnswers.reduce(function(a, b){ return a + b; }, 0) / 20 * 100);
+        h += '<div class="row" style="display:flex;gap:8px;align-items:center;margin-top:10px">' +
+          '<button type="button" class="btn primary" id="cinqAuditSave" style="flex:1">Enregistrer l\u2019audit</button>' +
+          '<b>Score : ' + curScore + ' / 100</b></div>';
+        if (cfg.audits.length){
+          var prev = cfg.audits.length > 1 ? cfg.audits[cfg.audits.length - 2] : null;
+          h += '<p class="plan-info" style="margin:8px 0 0">Dernier audit : <b>' + c.lastAudit.score + ' / 100</b> le ' + fmtDateFr(c.lastAudit.date) +
+            (prev ? " (" + (c.lastAudit.score >= prev.score ? "+" : "") + (c.lastAudit.score - prev.score) + " vs précédent)" : "") + '</p>';
+          h += cfg.audits.slice(-5).reverse().map(function(a){
+            return '<div class="cinq-item"><span class="tx">' + fmtDateFr(a.date) + '</span><b>' + a.score + ' / 100</b></div>';
+          }).join("");
+        }
+        h += '</div></div>';
+        return h;
+      }
+      function cinqRefresh(depot, plan, floor){
+        var card = $("planCinqCard");
+        if (!card) return;
+        var tmp = document.createElement("div");
+        tmp.innerHTML = cinqHTML(depot, plan, floor);
+        card.replaceWith(tmp.firstChild);
+        cinqBind(depot, plan, floor);
+      }
+      function cinqBind(depot, plan, floor){
+        var cfg = cinqFor(depot.id);
+        var toggle = $("planCinqToggle");
+        if (toggle) toggle.addEventListener("click", function(){ planUI.cinqOpen = !planUI.cinqOpen; cinqRefresh(depot, plan, floor); });
+        document.querySelectorAll("[data-cinq-locate]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var el = planEl(plan, b.getAttribute("data-cinq-locate"));
+            if (!el) return;
+            planUI.floorId = el.floorId;
+            planUI.selId = el.id;
+            planUI.foundIds = [el.id];
+            render();
+            if (planUI.mode === "3d") setTimeout(function(){ planFocus3D(depot, plan, el); }, 350);
+          });
+        });
+        document.querySelectorAll("[data-cinq-clean]").forEach(function(cb){
+          cb.addEventListener("change", function(){
+            var parts = cb.getAttribute("data-cinq-clean").split("|");
+            pushUndo("5S : nettoyage");
+            if (!cfg.nettoyage[parts[0]]) cfg.nettoyage[parts[0]] = {};
+            if (cb.checked) cfg.nettoyage[parts[0]][parts[1]] = todayISO();
+            else delete cfg.nettoyage[parts[0]][parts[1]];
+            save();
+            cinqRefresh(depot, plan, floor);
+          });
+        });
+        var am = $("cinqAlleeMin"), om = $("cinqOccMax");
+        if (am) am.addEventListener("change", function(){
+          pushUndo("5S : standard allée"); cfg.alleeMin = planNum(this.value, 2.5, 0.5, 10); save(); cinqRefresh(depot, plan, floor);
+        });
+        if (om) om.addEventListener("change", function(){
+          pushUndo("5S : standard occupation"); cfg.occupationMax = planNum(this.value, 70, 10, 100); save(); cinqRefresh(depot, plan, floor);
+        });
+        CINQ_QUESTIONS.forEach(function(q, i){
+          document.querySelectorAll('input[name="cinqQ' + i + '"]').forEach(function(r){
+            r.addEventListener("change", function(){
+              if (!planUI.auditAnswers) planUI.auditAnswers = CINQ_QUESTIONS.map(function(){ return 0; });
+              planUI.auditAnswers[i] = num(this.value);
+              cinqRefresh(depot, plan, floor);
+            });
+          });
+        });
+        var saveBtn = $("cinqAuditSave");
+        if (saveBtn) saveBtn.addEventListener("click", function(){
+          pushUndo("5S : audit");
+          var ans = (planUI.auditAnswers || []).slice(0, 10);
+          while (ans.length < 10) ans.push(0);
+          var score = Math.round(ans.reduce(function(a, b){ return a + b; }, 0) / 20 * 100);
+          cfg.audits.push({ date: todayISO(), answers: ans, score: score });
+          logHistory("5S", "", "Plan du dépôt", depot.nom, "Audit 5S : " + score + " / 100");
+          save();
+          toast("Audit 5S enregistré : " + score + " / 100.");
+          cinqRefresh(depot, plan, floor);
+        });
+      }
       function planAddElement(depot, plan, floor, type){
         var t = PLAN_TYPES[type];
         pushUndo("Plan du dépôt : ajout " + t.label);
+        /* Position en cascade : les ajouts successifs ne se superposent plus
+           exactement au centre (on voyait « rien ne se passe »). */
+        var cx = floor.length / 2, cy = floor.width / 2, px = cx, py = cy;
+        for (var k = 0; k < 40; k++){
+          px = planSnap(cx + (k % 5) * 3 - 6); py = planSnap(cy + Math.floor(k / 5) * 3 - 3);
+          var clash = plan.elements.some(function(e){ return e.floorId === floor.id && Math.abs(e.x - px) < 1.5 && Math.abs(e.y - py) < 1.5; });
+          if (!clash) break;
+        }
         var el = {
           id: uid(), type: type, floorId: floor.id, name: "",
-          x: planSnap(floor.length / 2), y: planSnap(floor.width / 2),
+          x: Math.max(1, Math.min(floor.length - 1, px)), y: Math.max(1, Math.min(floor.width - 1, py)),
           w: t.w, d: t.d, rot: 0, color: t.color
         };
-        if (type === "pile"){ el.support = "palette"; el.levels = 3; el.autoHeight = false; el.productKey = ""; el.code = ""; el.designation = ""; }
+        if (type === "pile"){ el.support = "palette"; el.levels = 3; el.autoHeight = false; el.productKey = ""; el.code = ""; el.designation = ""; el.loc = planLocSuggest(plan); }
+        if (type === "rayonnage") el.loc = "";
         if (type === "rayonnage") el.levels = 4;
         if (type === "monte-charge"){
           var n = plan.elements.filter(function(e){ return e.type === "monte-charge"; }).length + 1;
@@ -15121,6 +15671,8 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         plan.elements.push(el);
         planUI.selId = el.id;
         planAfterEdit(depot, plan, floor);
+        toast(t.label + " ajouté sur " + floor.name + " — glissez-le à sa place, Supprimer dans le panneau ou touche Suppr.");
+        return el;
       }
       function planAddColumnGrid(depot, plan, floor, spacingX, spacingY){
         pushUndo("Plan du dépôt : grille de poteaux");
@@ -15593,11 +16145,12 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         planUI.foundIds = [];
         if (!q){ planUI.searchMsg = ""; return null; }
         var hits = plan.elements.filter(function(e){
-          return e.type === "pile" && e.code &&
-            (e.code.toLowerCase().indexOf(q) !== -1 || (e.designation || "").toLowerCase().indexOf(q) !== -1);
+          return (e.type === "pile" || e.type === "rayonnage") &&
+            ((e.code && (e.code.toLowerCase().indexOf(q) !== -1 || (e.designation || "").toLowerCase().indexOf(q) !== -1)) ||
+             (e.loc && e.loc.toLowerCase() === q));
         });
         if (!hits.length){
-          planUI.searchMsg = "Aucune pile liée à « " + q + " » sur ce plan. Liez le produit à une pile depuis son panneau.";
+          planUI.searchMsg = "Aucune pile pour « " + q + " » sur ce plan. Placez le produit depuis la liste « Produits du dépôt » à droite.";
           return null;
         }
         planUI.foundIds = hits.map(function(e){ return e.id; });
@@ -15609,6 +16162,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var near = planNearestLift(plan, first);
         var st = planPileStock(depot, first);
         planUI.searchMsg = productIconInline(productIconFor(first.productKey, first.designation).icon, 30, "#008a43") +
+          (first.loc ? " <b>" + esc(first.loc) + "</b> ·" : "") +
           " <b>" + esc(first.code) + "</b> " + esc(first.designation) +
           " — " + esc(floor.name) + (zone ? ", " + esc(zone.name || "Zone") : "") +
           " — stock " + esc(depotLabel(depot.nom)) + " : <b>" + (st ? fmt(st.qty) + " unités</b> (" + esc(st.base) + ")" : "—</b>") +
@@ -15672,7 +16226,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         }).join("") +
         '<button type="button" class="btn" id="planFloorAdd">' + ICONS.plus + 'Ajouter un étage</button></div>';
         if (planUI.searchMsg) h += '<p class="plan-search-msg plan-info">' + planUI.searchMsg + '</p>';
-        h += '<div class="plan-layout"><div class="plan-stage">';
+        h += '<div class="plan-layout"><div class="plan-stage"><div class="plan-selbar" id="planSelBar"></div>';
         if (planUI.mode === "2d"){
           h += '<div class="plan-svg-wrap" id="planStage2d">' + planSvgHTML(depot, plan, floor, false) + '</div>';
           h += '<div class="plan-3d-bar"><button type="button" class="btn" id="planZoomIn">Zoom +</button>' +
@@ -15688,6 +16242,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           return '<span><i style="background:' + PLAN_TYPES[k].color + '"></i>' + PLAN_TYPES[k].label + '</span>';
         }).join("") + '</div>';
         h += '</div><div class="plan-side">';
+        /* produits du dépôt : chaque produit a sa place sur le plan */
+        h += planProductsHTML(depot, plan, floor);
+        h += cinqHTML(depot, plan, floor);
+        h += '<div id="planPanel"></div>';
         /* palette */
         h += '<div class="plan-card"><h3>Ajouter sur ' + esc(floor.name) + '</h3><div class="plan-palette">' +
           Object.keys(PLAN_TYPES).map(function(k){
@@ -15709,11 +16267,14 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           '<div class="row">' +
           '<button type="button" class="btn" id="planFloorUp"' + (fi === 0 ? " disabled" : "") + '>Monter</button>' +
           '<button type="button" class="btn" id="planFloorDown"' + (fi === plan.floors.length - 1 ? " disabled" : "") + '>Descendre</button>' +
-          '<button type="button" class="btn" id="planFloorDel"' + (plan.floors.length <= 1 ? " disabled" : "") + '>Supprimer l\u2019étage</button></div></div>';
-        h += '<div id="planPanel"></div>';
+          '<button type="button" class="btn" id="planFloorDel"' + (plan.floors.length <= 1 ? " disabled title=\"Au moins un étage doit rester\"" : "") + '>Supprimer l\u2019étage</button></div></div>';
         h += '</div></div></div>';
         $("main").innerHTML = h;
         planRefreshPanel(depot, plan, floor);
+        planBindProducts(depot, plan, floor);
+        cinqBind(depot, plan, floor);
+        planRefreshSelBar(depot, plan, floor);
+        planBindKeys();
         if (planUI.mode === "2d") planBindSvg(depot, plan, floor);
         else planBuild3D(depot, plan);
         /* liaisons barre d'outils */
@@ -15823,6 +16384,26 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           });
         }
       }
+      function planBindKeys(){
+        if (window.__planKeysBound) return;
+        window.__planKeysBound = true;
+        document.addEventListener("keydown", function(e){
+          if (ui.view !== "plan-depot") return;
+          var t = e.target;
+          if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+          var depot = depotById(planUI.depotId);
+          var plan = depot ? planFor(depot.id) : null;
+          if (!depot || !plan) return;
+          var floor = planFloor(plan, planUI.floorId);
+          if (e.key === "Escape" && planUI.placing){
+            planUI.placing = null;
+            planRefreshSelBar(depot, plan, floor);
+          } else if ((e.key === "Delete" || e.key === "Backspace") && planUI.selId){
+            e.preventDefault();
+            planDeleteElement(depot, plan, floor, planEl(plan, planUI.selId));
+          }
+        });
+      }
       function planPrint(depot, plan, floor){
         var area = $("planPrintArea");
         if (!area){ area = document.createElement("div"); area.id = "planPrintArea"; document.body.appendChild(area); }
@@ -15834,7 +16415,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           (piles.length ? '<h3>Piles de produits</h3><ul>' + piles.map(function(p){
             var st = planPileStock(depot, p);
             var zone = planZoneOf(plan, p);
-            return '<li><b>' + esc(p.code) + '</b> ' + esc(p.designation) + ' — ' + (st ? fmt(st.qty) + ' unités' : '—') +
+            return '<li>' + (p.loc ? '<b>' + esc(p.loc) + '</b> · ' : '') + '<b>' + esc(p.code) + '</b> ' + esc(p.designation) + ' — ' + (st ? fmt(st.qty) + ' unités' : '—') +
               (zone ? ' — ' + esc(zone.name || "Zone") : '') + ' — ' + (p.support === "palette" ? "palette bois" : "au sol") + '</li>';
           }).join("") + '</ul>' : '');
         document.body.classList.add("printing-plan");
