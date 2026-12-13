@@ -1582,6 +1582,25 @@ html[data-theme="dark"] .qr-summary{color:var(--green)}
   body.printing-qr .qr-del,body.printing-qr .qr-num{display:none !important}
 }
 </style>
+<style>
+/* ===== Additions 2026-12-13 ===== */
+.empl-cell{font-weight:800;text-align:center;padding:4mm;word-break:break-word}
+.reunion{position:fixed;inset:0;z-index:350;background:var(--bg,#f4f7f5);display:none;flex-direction:column;padding:26px;overflow:auto}
+.reunion.open{display:flex}
+.reunion-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.reunion-title{font-size:40px;font-weight:800;line-height:1.05}
+.reunion-sub{color:var(--muted);font-size:18px;margin-top:4px}
+.reunion-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:22px}
+.reunion-kpi{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.rk-l{font-size:16px;font-weight:600;color:var(--muted)}
+.rk-v{font-size:56px;font-weight:800;line-height:1.1}
+.rk-sub{font-size:16px;font-weight:600;color:var(--green-d)}
+.reunion-chart{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.update-banner{position:fixed;right:18px;bottom:18px;z-index:340;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;max-width:min(420px,calc(100vw - 36px))}
+.update-banner .ub-t{font-weight:700;margin-bottom:10px}
+.update-banner .ub-a{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:700px){.reunion{padding:16px}.reunion-title{font-size:30px}.rk-v{font-size:42px}}
+</style>
 </head>
   <body>
     <header class="topbar">
@@ -1748,6 +1767,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           { key: "inv-recurrents", label: "Écarts récurrents" }
         ]},
         { key: "fiche-stock", label: "Fiche de stock" },
+        { key: "produit", label: "Fiche produit" },
         { key: "analyses", label: "Analyses", children: [
           { key: "ana-production", label: "Production par dépôt" },
           { key: "ana-transfert", label: "Transfert par dépôt" },
@@ -1757,9 +1777,15 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           { key: "ana-dormant", label: "Stock dormant" },
           { key: "ana-abc", label: "Analyse ABC" },
           { key: "ana-couverture", label: "Couverture de stock" },
-          { key: "ana-reequilibrage", label: "Rééquilibrage entre dépôts" }
+          { key: "ana-reequilibrage", label: "Rééquilibrage entre dépôts" },
+          { key: "ana-retours", label: "Retours / Avoirs" },
+          { key: "ana-fifo", label: "Ancienneté du stock (FIFO)" },
+          { key: "ana-sansvente", label: "Produits sans vente" },
+          { key: "ana-valeur", label: "Valeur du stock" },
+          { key: "ana-espace", label: "Espace de stockage" }
         ]},
         { key: "depots", label: "Dépôts" },
+        { key: "fiche-depot", label: "Fiche dépôt" },
         { key: "import", label: "Importer un fichier" },
         { key: "compilation", label: "Compilation du mois" },
         { key: "export", label: "Exporter" },
@@ -1768,7 +1794,10 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           { key: "historique", label: "Historique" },
           { key: "stats", label: "Statistiques chauffeurs" },
           { key: "controle-lignes", label: "Contrôle des lignes" },
-          { key: "etiquettes-qr", label: "Étiquettes QR" }
+          { key: "etiquettes-qr", label: "Étiquettes QR" },
+          { key: "etiquettes-emplacements", label: "Étiquettes d'emplacement" },
+          { key: "calcul-camion", label: "Calcul de chargement" },
+          { key: "assistant", label: "Assistant questions" }
         ]},
         { key: "parametres", label: "Paramètres" }
       ];
@@ -1858,7 +1887,9 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           inventaires: [],      // inventaires mensuels / annuels par dépôt (module autonome : Référence, Désignation, Catégorie, CEGID, REEL, ECART, OBS) — aucun lien avec les lignes GDS / Expéditions
           stockSnaps: [],       // photographies « Stock à jour » par dépôt : {id, depotId, refDate (AAAA-MM-JJ), fileName, when, lines:[{code, designation, qty}]} — stock réel du programme de gestion, ancrage des fiches de stock
           stockProducts: [],    // produits ajoutés manuellement (catalogue Fiche de stock) : {id, depotId, code, designation, manual:true, openQty, openDate} — l’ouverture sert d’ancrage initial (mini-photographie)
-          stockSeuils: {},      // seuils minimaux de stock par produit : clé « depotId|cléCode » -> quantité seuil (alertes de stock bas) — persisté, synchronisé, couvert par Undo
+          stockSeuils: {},
+          productRefs: {},      // références manuelles par produit : clé code -> {code, designation, prix, poids, volume} (catalogue, persisté/synchronisé/Undo)
+          depotCapacites: {},   // capacité de stockage manuelle par dépôt : depotId -> m³ (persisté/synchronisé/Undo)      // seuils minimaux de stock par produit : clé « depotId|cléCode » -> quantité seuil (alertes de stock bas) — persisté, synchronisé, couvert par Undo
           importMappings: [],   // formats d'import étrangers enregistrés (importateur flexible) : {id, nom, type ("gds"|"inventaire"), empreinte, config}
           history: [],          // journal d'audit local (ajouts / modifications / suppressions…)
           undoStack: [],        // pile d'annulation (façon Office) : [{label, at, data}] — instantanés des données métier avant chaque opération modifiante, 20 max
@@ -1952,6 +1983,17 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         if (d.stockSeuils && typeof d.stockSeuils === "object" && !Array.isArray(d.stockSeuils)){
           Object.keys(d.stockSeuils).forEach(function(k){ var v = num(d.stockSeuils[k]); if (isFinite(v) && v >= 0) base.stockSeuils[k] = v; });
         }
+        if (d.productRefs && typeof d.productRefs === "object" && !Array.isArray(d.productRefs)){
+          Object.keys(d.productRefs).forEach(function(k){
+            var r = d.productRefs[k]; if (!r || typeof r !== "object") return;
+            var o = { code: String(r.code || ""), designation: String(r.designation || ""), prix: null, poids: null, volume: null };
+            ["prix", "poids", "volume"].forEach(function(f){ var v = num(r[f]); if (r[f] != null && r[f] !== "" && isFinite(v) && v >= 0) o[f] = v; });
+            if (o.prix != null || o.poids != null || o.volume != null) base.productRefs[k] = o;
+          });
+        }
+        if (d.depotCapacites && typeof d.depotCapacites === "object" && !Array.isArray(d.depotCapacites)){
+          Object.keys(d.depotCapacites).forEach(function(k){ var v = num(d.depotCapacites[k]); if (isFinite(v) && v >= 0) base.depotCapacites[k] = v; });
+        }
         base.importMappings = Array.isArray(d.importMappings) ? d.importMappings : [];
         base.history = Array.isArray(d.history) ? d.history : [];
         base.undoStack = Array.isArray(d.undoStack) ? d.undoStack.filter(function(e){ return e && typeof e === "object" && e.data && typeof e.data === "object"; }) : [];
@@ -2013,7 +2055,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
          zoom, rôle, PIN) ne font PAS partie des instantanés : annuler une
          opération ne les touche jamais. L'annulation elle-même n'est pas
          une opération annulable (aucun empilement lors d'une restauration). */
-      var UNDO_DATA_KEYS = ["depots","rows","imports","expeditions","inventaires","stockSnaps","stockProducts","stockSeuils","importMappings","history","closures","refs","templates","monthExports"];
+      var UNDO_DATA_KEYS = ["depots","rows","imports","expeditions","inventaires","stockSnaps","stockProducts","stockSeuils","productRefs","depotCapacites","importMappings","history","closures","refs","templates","monthExports"];
       var UNDO_MAX = 20;
       function undoSnapshotData(){
         var snap = {};
@@ -2356,7 +2398,14 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         recMin: 2, recDepot: "all",       // Inventaire > Écarts récurrents : occurrences minimales et dépôt local
         couvDepot: "all", couvSeuil: 15,  // Analyses > Couverture : dépôt local et seuil de mise en évidence (jours)
         reeqCible: 30,                    // Analyses > Rééquilibrage : couverture cible (jours) visée à destination
-        range: "jour"                 // Tableau de bord : filtre rapide de période relative (jour | 7jours | mois)
+        range: "jour",
+        retMonth: "all", retDepot: "all",          // Retours / Avoirs
+        prodKey: null, prodDepot: "all",           // Fiche produit unifiée
+        emplText: "", emplSize: "grand", emplRepeat: 1, // Étiquettes d'emplacement
+        camionItems: [],                           // Calcul de chargement [{ck, qty}]
+        fifoDepot: "all", svDepot: "all", valDepot: "all", // FIFO / Sans vente / Valeur
+        assistQ: "", assistAnswerHTML: "",         // Assistant questions
+        ficheDepotSel: null                 // Tableau de bord : filtre rapide de période relative (jour | 7jours | mois)
       };
 
       /* ================= Utilitaires ================= */
@@ -2519,6 +2568,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           }
         }
         if (modeVis("fiche-stock")) h += '<button class="nav-item' + (ui.view==="fiche-stock" ? " active" : "") + '" data-nav="fiche-stock">' + ICONS.clip + 'Fiche de stock</button>';
+        if (modeVis("produit")) h += '<button class="nav-item' + (ui.view==="produit" ? " active" : "") + '" data-nav="produit">' + ICONS.box + 'Fiche produit</button>';
         if (modeVis("analyses")){
           var anaSub = "";
           if (modeVis("ana-production")) anaSub += '<button class="nav-item' + (ui.view==="ana-production" ? " active" : "") + '" data-nav="ana-production">' + ICONS.box + 'Production par dépôt</button>';
@@ -2530,6 +2580,11 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           if (modeVis("ana-abc")) anaSub += '<button class="nav-item' + (ui.view==="ana-abc" ? " active" : "") + '" data-nav="ana-abc">' + ICONS.stats + 'Analyse ABC</button>';
           if (modeVis("ana-couverture")) anaSub += '<button class="nav-item' + (ui.view==="ana-couverture" ? " active" : "") + '" data-nav="ana-couverture">' + ICONS.calM + 'Couverture de stock</button>';
           if (modeVis("ana-reequilibrage")) anaSub += '<button class="nav-item' + (ui.view==="ana-reequilibrage" ? " active" : "") + '" data-nav="ana-reequilibrage">' + ICONS.swap + 'Rééquilibrage entre dépôts</button>';
+          if (modeVis("ana-retours")) anaSub += '<button class="nav-item' + (ui.view==="ana-retours" ? " active" : "") + '" data-nav="ana-retours">' + ICONS.swap + 'Retours / Avoirs</button>';
+          if (modeVis("ana-fifo")) anaSub += '<button class="nav-item' + (ui.view==="ana-fifo" ? " active" : "") + '" data-nav="ana-fifo">' + ICONS.hist + 'Ancienneté du stock (FIFO)</button>';
+          if (modeVis("ana-sansvente")) anaSub += '<button class="nav-item' + (ui.view==="ana-sansvente" ? " active" : "") + '" data-nav="ana-sansvente">' + ICONS.cart + 'Produits sans vente</button>';
+          if (modeVis("ana-valeur")) anaSub += '<button class="nav-item' + (ui.view==="ana-valeur" ? " active" : "") + '" data-nav="ana-valeur">' + ICONS.stats + 'Valeur du stock</button>';
+          if (modeVis("ana-espace")) anaSub += '<button class="nav-item' + (ui.view==="ana-espace" ? " active" : "") + '" data-nav="ana-espace">' + ICONS.db + 'Espace de stockage</button>';
           if (anaSub){
             var anaOpen = !!ui.openAnalyses;
             h += '<button type="button" class="nav-group-label' + (anaOpen ? " open" : "") + '" data-nav-group="analyses" aria-expanded="' + (anaOpen ? "true" : "false") + '">' + ICONS.stats + '<span class="nav-group-txt">Analyses</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6-1.4-1.4L13.2 12 8.6 7.4z"/></svg></button>';
@@ -2537,6 +2592,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           }
         }
         if (modeVis("depots")) h += '<button class="nav-item' + (ui.view==="depots" ? " active" : "") + '" data-nav="depots">' + ICONS.db + 'Dépôts</button>';
+        if (modeVis("fiche-depot")) h += '<button class="nav-item' + (ui.view==="fiche-depot" ? " active" : "") + '" data-nav="fiche-depot">' + ICONS.depot + 'Fiche dépôt</button>';
         if (modeVis("import")) h += '<button class="nav-item' + (ui.view==="import" ? " active" : "") + '" data-nav="import">' + ICONS.cloud + 'Importer un fichier</button>';
         if (modeVis("compilation")) h += '<button class="nav-item' + (ui.view==="compilation" ? " active" : "") + '" data-nav="compilation">' + ICONS.stack + 'Compilation du mois</button>';
         if (modeVis("export")) h += '<button class="nav-item" data-nav="export">' + ICONS.share + 'Exporter</button>';
@@ -2547,6 +2603,9 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           if (modeVis("stats")) outSub += '<button class="nav-item' + (ui.view==="stats" ? " active" : "") + '" data-nav="stats">' + ICONS.driver + 'Statistiques chauffeurs</button>';
           if (modeVis("controle-lignes")) outSub += '<button class="nav-item' + (ui.view==="controle-lignes" ? " active" : "") + '" data-nav="controle-lignes">' + ICONS.search + 'Contrôle des lignes</button>';
           if (modeVis("etiquettes-qr")) outSub += '<button class="nav-item' + (ui.view==="etiquettes-qr" ? " active" : "") + '" data-nav="etiquettes-qr">' + ICONS.qr + 'Étiquettes QR</button>';
+          if (modeVis("etiquettes-emplacements")) outSub += '<button class="nav-item' + (ui.view==="etiquettes-emplacements" ? " active" : "") + '" data-nav="etiquettes-emplacements">' + ICONS.list + 'Étiquettes d\'emplacement</button>';
+          if (modeVis("calcul-camion")) outSub += '<button class="nav-item' + (ui.view==="calcul-camion" ? " active" : "") + '" data-nav="calcul-camion">' + ICONS.stack + 'Calcul de chargement</button>';
+          if (modeVis("assistant")) outSub += '<button class="nav-item' + (ui.view==="assistant" ? " active" : "") + '" data-nav="assistant">' + ICONS.search + 'Assistant questions</button>';
           if (outSub){
             var outilsOpen = !!ui.openOutils;
             h += '<button type="button" class="nav-group-label' + (outilsOpen ? " open" : "") + '" data-nav-group="outils" aria-expanded="' + (outilsOpen ? "true" : "false") + '">' + ICONS.wrench + '<span class="nav-group-txt">Outils</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6-1.4-1.4L13.2 12 8.6 7.4z"/></svg></button>';
@@ -2577,7 +2636,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         ui.view = key;
         if (key.indexOf("inv-") === 0) ui.openInventaire = true;
         if (key.indexOf("ana-") === 0) ui.openAnalyses = true;
-        if (key === "calendrier" || key === "historique" || key === "stats" || key === "controle-lignes" || key === "etiquettes-qr") ui.openOutils = true;
+        if (key === "calendrier" || key === "historique" || key === "stats" || key === "controle-lignes" || key === "etiquettes-qr" || key === "etiquettes-emplacements" || key === "calcul-camion" || key === "assistant") ui.openOutils = true;
       }
       function firstVisibleNavKey(){
         var found = null;
@@ -2666,9 +2725,9 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
             if (v === "section"){ ui.period = this.getAttribute("data-period"); ui.section = this.getAttribute("data-section"); ui.sectionQuery = ""; ui.openPeriod = ui.period; }
             if (v === "rapports"){ ui.period = this.getAttribute("data-period"); ui.openPeriod = ui.period; }
             if (v === "expeditions"){ ui.openPeriod = "mensuel"; }
-            if (v === "calendrier" || v === "historique" || v === "stats" || v === "controle-lignes" || v === "etiquettes-qr") ui.openOutils = true;
+            if (v === "calendrier" || v === "historique" || v === "stats" || v === "controle-lignes" || v === "etiquettes-qr" || v === "etiquettes-emplacements" || v === "calcul-camion" || v === "assistant") ui.openOutils = true;
             if (v === "inv-mensuel" || v === "inv-annuel" || v === "inv-ecart" || v === "inv-comparaison" || v === "inv-recurrents") ui.openInventaire = true;
-            if (v === "ana-production" || v === "ana-transfert" || v === "ana-vente" || v === "ana-expedition" || v === "ana-departement" || v === "ana-dormant" || v === "ana-abc" || v === "ana-couverture" || v === "ana-reequilibrage") ui.openAnalyses = true;
+            if (v.indexOf("ana-") === 0) ui.openAnalyses = true;
             render(); closeMobileNav();
           });
         }
@@ -3114,6 +3173,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           render(); syncTopbarH(); applySideState(); updateSyncIndicator();
           showLockIfNeeded();
           setTimeout(function(){ if (syncActive()) syncPullNow(false, true); }, 1200);
+          setTimeout(maybeNotifyUpdateAtStartup, 1500);
           toast("Application activée.");
         } else {
           if (err){ err.textContent = "Clé d'activation incorrecte. Vérifiez la clé et réessayez."; err.hidden = false; }
@@ -3261,6 +3321,16 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
             items.push({ html: '<b>Écart compilation / mensuel importé</b>&nbsp;— ' + esc(monthLabelFR(m.ym)) + ' • ' + esc(depotLabel(depotName(m.depotId))) + ' : les totaux par section diffèrent', depotId: m.depotId, kind: "warn", action: "compdiff", ym: m.ym });
           });
         }
+        /* Rupture imminente : couverture inférieure à 3 jours */
+        if (typeof ruptureList === "function"){
+          var ruptN = ruptureList(ui.depotId === "all" ? null : ui.depotId).length;
+          if (ruptN) items.push({ html: '<b>' + fmt(ruptN) + ' produit(s) en rupture imminente (couverture &lt; 3 jours)</b>', depotId: ui.depotId === "all" ? "" : ui.depotId, kind: "warn", action: "rupture", ym: "" });
+        }
+        /* Stock calculé négatif : erreur de données probable */
+        if (typeof negativeStockList === "function"){
+          var negN = negativeStockList(ui.depotId === "all" ? null : ui.depotId).length;
+          if (negN) items.push({ html: '<b>' + fmt(negN) + ' produit(s) avec un stock calculé négatif</b> — erreur de données probable', depotId: ui.depotId === "all" ? "" : ui.depotId, kind: "warn", action: "negstock", ym: "" });
+        }
         /* Produits sous leur seuil minimal de stock */
         if (typeof lowStockCount === "function"){
           var lowN = lowStockCount(ui.depotId === "all" ? null : ui.depotId);
@@ -3358,6 +3428,8 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         var h = "";
         h += '<div class="page-head"><div><h2 class="dash-title">Tableau de bord</h2></div>' +
           '<div class="head-actions"><button class="btn" id="btnDossier">' + ICONS.reports + 'Dossier mensuel</button>' +
+          '<button class="btn" id="btnResumeJour">' + ICONS.note + 'Résumé du jour</button>' +
+          '<button class="btn" id="btnReunion">' + ICONS.screen + 'Mode réunion</button>' +
           '<button class="btn" id="btnBigScreen">' + ICONS.screen + 'Grand écran</button>' +
           '<button class="btn primary" id="btnRefresh">' + ICONS.ref + 'Actualiser</button></div></div>';
         var dp = ui.date.split("-");
@@ -3709,6 +3781,8 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         $("btnRefresh").addEventListener("click", function(){ render(); toast("Tableau de bord actualisé."); });
         $("btnBigScreen").addEventListener("click", function(){ openBigScreen(); });
         $("btnDossier").addEventListener("click", function(){ openDossierModal(); });
+        var brj = $("btnResumeJour"); if (brj) brj.addEventListener("click", function(){ copyResumeJour(); });
+        var bre = $("btnReunion"); if (bre) bre.addEventListener("click", function(){ openReunion(); });
         var fd = $("btnFirstDepot"); if (fd) fd.addEventListener("click", function(){ openDepotForm(null); });
         /* Alertes : clic sur un dépôt silencieux → filtre sur ce dépôt ;
            clic sur l'offre de fin de mois → téléchargement + marquage « traité » */
@@ -3725,6 +3799,10 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
             }
             if (action === "compdiff"){
               openCompCompare(this.getAttribute("data-ym"), this.getAttribute("data-depot"));
+              return;
+            }
+            if (action === "rupture" || action === "negstock"){
+              openAlertListModal(action);
               return;
             }
             if (action === "lowstock"){
@@ -6406,7 +6484,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       function renderRecherche(){
         var h = '<div class="page-head"><div><h2>Recherche</h2></div></div>';
-        h += '<div class="filters"><label style="flex:1 1 320px;max-width:520px">Recherche<input type="search" id="gqInput" placeholder="Code, désignation, N° Bon, chauffeur, client..." value="' + esc(ui.gq) + '"></label></div>';
+        var voiceOK = voiceSearchSupported();
+        h += '<div class="filters"><label style="flex:1 1 320px;max-width:520px">Recherche<input type="search" id="gqInput" placeholder="Code, désignation, N° Bon, chauffeur, client..." value="' + esc(ui.gq) + '"></label>' +
+          '<button type="button" class="btn" id="btnVoiceSearch"' + (voiceOK ? '' : ' disabled title="Recherche vocale non disponible sur cet appareil ou ce navigateur"') + '>Recherche vocale</button>' +
+          (voiceOK ? '' : '<span class="msub">Recherche vocale non disponible sur cet appareil ou ce navigateur.</span>') + '</div>';
         h += '<div id="gqResults">' + rechercheResultsHTML() + '</div>';
         $("main").innerHTML = h;
         $("gqInput").addEventListener("input", function(){
@@ -6414,6 +6495,8 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           $("gqResults").innerHTML = rechercheResultsHTML();
           var s = $("gqInput"); s.focus(); s.setSelectionRange(pos, pos);
         });
+        var bvs = $("btnVoiceSearch");
+        if (bvs) bvs.addEventListener("click", function(){ startVoiceSearch(); });
         $("gqResults").addEventListener("click", function(e){
           var t = e.target;
           var tr = t && t.closest ? t.closest("[data-rqgo]") : null;
@@ -6441,8 +6524,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           render(); window.scrollTo(0, 0);
           openInvPreview(inv);
         } else if (kind === "fiche"){
-          ui.view = "fiche-stock"; ui.ficheDepot = tr.getAttribute("data-d"); ui.ficheSel = tr.getAttribute("data-k");
-          render(); window.scrollTo(0, 0);
+          openProduit(tr.getAttribute("data-k"), tr.getAttribute("data-d"));
         }
       }
       function rechercheResultsHTML(){
@@ -8821,6 +8903,43 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           toast("Vérification des mises à jour impossible : " + tauriErrText(err) + ".");
         });
       }
+      /* Notification de mise à jour au démarrage : shell Tauri uniquement,
+         après activation (et déverrouillage PIN), une fois par session,
+         silencieuse en cas d'échec ou d'absence de mise à jour.
+         Préférence locale à l'appareil (hors sauvegarde/synchro). */
+      var UPD_NOTIFY_LS_KEY = "rapport-gds-update-notify-v1";
+      var _updStartupChecked = false;
+      function updateNotifyEnabled(){
+        try { return localStorage.getItem(UPD_NOTIFY_LS_KEY) !== "0"; } catch(e){ return true; }
+      }
+      function maybeNotifyUpdateAtStartup(){
+        if (_updStartupChecked) return;
+        if (!isTauriShell() || !updateNotifyEnabled() || !isActivated()) return;
+        var ls = $("lockScreen");
+        if (ls && ls.classList.contains("open")) return; // PIN pas encore saisi : réessayé après déverrouillage
+        _updStartupChecked = true;
+        var p;
+        try { p = window.__TAURI__.core.invoke("plugin:updater|check"); }
+        catch(e){ return; }
+        Promise.resolve(p).then(function(update){
+          if (!update) return;
+          showUpdateBanner(update);
+        }).catch(function(){ /* hors ligne ou échec : silence complet */ });
+      }
+      function showUpdateBanner(update){
+        var old = document.getElementById("updateBanner");
+        if (old) old.remove();
+        var box = document.createElement("div");
+        box.id = "updateBanner";
+        box.className = "update-banner";
+        box.setAttribute("role", "status");
+        box.innerHTML = '<div class="ub-t">Mise à jour disponible : LOGISTOCK ' + esc(String(update.version || "")) + '</div>' +
+          '<div class="ub-a"><button type="button" class="btn small ghost" id="updBannerLater">Plus tard</button>' +
+          '<button type="button" class="btn small primary" id="updBannerInstall">Installer</button></div>';
+        document.body.appendChild(box);
+        document.getElementById("updBannerLater").addEventListener("click", function(){ box.remove(); });
+        document.getElementById("updBannerInstall").addEventListener("click", function(){ box.remove(); openUpdateModal(update); });
+      }
       function openUpdateModal(update){
         var notes = update.body ? '<div class="msub" style="white-space:pre-wrap">' + esc(String(update.body)) + '</div>' : "";
         openModal('<h3>Mise à jour disponible</h3>' +
@@ -9180,7 +9299,9 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             '<button class="btn" id="btnDlHtml">' + ICONS.dl + 'Télécharger le fichier HTML autonome</button></div>';
           if (isTauriShell()){
             h += '<div class="settings-card"><h3>LOGISTOCK</h3>' +
-              '<button class="btn" id="btnCheckUpdate">Vérifier les mises à jour</button></div>';
+              '<button class="btn" id="btnCheckUpdate">Vérifier les mises à jour</button>' +
+              '<label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer">' +
+              '<input type="checkbox" id="chkUpdateNotify"' + (updateNotifyEnabled() ? ' checked' : '') + '> Notifier les mises à jour au démarrage</label></div>';
           }
         }
 
@@ -9548,6 +9669,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           toast("Fichier HTML autonome téléchargé.");
         });
         el = $("btnCheckUpdate"); if (el) el.addEventListener("click", checkForUpdates);
+        el = $("chkUpdateNotify"); if (el) el.addEventListener("change", function(){
+          try { localStorage.setItem(UPD_NOTIFY_LS_KEY, this.checked ? "1" : "0"); } catch(e){}
+          toast(this.checked ? "Notification des mises à jour au démarrage activée." : "Notification des mises à jour au démarrage désactivée.");
+        });
         el = $("btnBackup"); if (el) el.addEventListener("click", function(){
           var blob = new Blob([JSON.stringify(backupPayload(), null, 2)], { type: "application/json" });
           var a = document.createElement("a");
@@ -11097,7 +11222,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             '<td class="num">' + (p.reel != null ? fmt(p.reel) : '—') + '</td>' +
             '<td class="num">' + (delta != null ? fmtSigned(delta) : '—') + '</td>' +
             '<td>' + (p.manual ? '<span class="chip">Manuel</span>' : '') + '</td>' +
-            '<td>' + (p.manual && p.allCount === 0 && !p.inSnap && canDelete() ? '<button class="btn small danger" data-fiche-del="' + esc(p.key) + '">Supprimer</button>' : '') + '</td></tr>';
+            '<td><button class="btn small" data-fiche-prod="' + esc(p.key) + '">Fiche produit</button> ' + (p.manual && p.allCount === 0 && !p.inSnap && canDelete() ? '<button class="btn small danger" data-fiche-del="' + esc(p.key) + '">Supprimer</button>' : '') + '</td></tr>';
         });
         return h + '</tbody></table></div></div>';
       }
@@ -11116,6 +11241,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           if (prod){
             var h = '<div class="page-head"><div><h2>Fiche de stock — ' + esc(prod.code) + '</h2></div>' +
               '<div class="head-actions"><button class="btn" id="btnFicheBack">Liste des produits</button>' +
+              '<button class="btn" id="btnFicheProduit">Fiche produit</button>' +
               (canEdit() ? '<button class="btn" id="btnFicheEditReel">' + ICONS.edit + 'Modifier</button>' : '') +
               '<button class="btn" id="btnFicheExport">' + ICONS.exp + 'Exporter</button>' +
               '<button class="btn primary" id="btnFichePrint">Imprimer</button></div></div>';
@@ -11131,6 +11257,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             prod.fiches.forEach(function(fc, fi){ h += ficheSheetHTML(depot, prod, fc, fi, prod.fiches.length); });
             $("main").innerHTML = h;
             $("btnFicheBack").addEventListener("click", function(){ ui.ficheSel = null; render(); });
+            var bfp = $("btnFicheProduit"); if (bfp) bfp.addEventListener("click", function(){ openProduit(prod.key, depot.id); });
             var bs = $("btnFicheSeuil");
             if (bs) bs.addEventListener("click", function(){
               var raw = $("ficheSeuilInp").value.trim();
@@ -11213,6 +11340,9 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             if (this.checked) ui.ficheExportSel[key] = 1; else delete ui.ficheExportSel[key];
             updateFicheSelBar(ficheData(depot));
           });
+        });
+        $("main").querySelectorAll("[data-fiche-prod]").forEach(function(b){
+          b.addEventListener("click", function(){ openProduit(this.getAttribute("data-fiche-prod"), depot.id); });
         });
         $("main").querySelectorAll("[data-fiche-open]").forEach(function(b){
           b.addEventListener("click", function(){ ui.ficheSel = this.getAttribute("data-fiche-open"); render(); });
@@ -12255,7 +12385,8 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           { type: "bon", label: "Numéros de bon dupliqués", items: [] },
           { type: "depot", label: "Noms de dépôt inconnus", items: [] },
           { type: "nobon", label: "Lignes sans N° Bon", items: [] },
-          { type: "driver", label: "Transferts sans chauffeur", items: [] }
+          { type: "driver", label: "Transferts sans chauffeur", items: [] },
+          { type: "spike", label: "Pics inhabituels (quantité > 2 × moyenne quotidienne du produit, même type d'opération, historique complet, au moins 3 jours)", items: [] }
         ];
         var byType = {}; groups.forEach(function(g){ byType[g.type] = g; });
         var bonGroups = {}, dupSeen = {};
@@ -12291,6 +12422,11 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           var g = bonGroups[k];
           if (Object.keys(g.dates).length > 1) g.items.forEach(function(it){ byType.bon.items.push(it); });
         });
+        if (typeof spikeScan === "function"){
+          spikeScan(ym, depotId).forEach(function(sp){
+            byType.spike.items.push({ period: sp.period, section: sp.section, r: sp.r, spikeAvg: sp.avg, spikeDays: sp.nDays });
+          });
+        }
         var total = 0; groups.forEach(function(g){ total += g.items.length; });
         return { ym: ym, depotId: depotId, groups: groups, total: total };
       }
@@ -12304,6 +12440,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           return "Dépôt : " + (r.depot || "—");
         }
         if (type === "driver") return (r.emetteur || "—") + " → " + (r.recepteur || "—");
+        if (type === "spike") return "Qté : " + fmt(num(r[FIELD_DEFS[s].qtyKey])) + " • moyenne quotidienne : " + fmt(it.spikeAvg) + " (" + fmt(it.spikeDays) + " jours)";
         return "Bon : —";
       }
       function renderControleLignes(){
@@ -13204,6 +13341,1082 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       window.__qrEtiquettes = { get labels(){ return qrState.labels; }, processFiles: qrProcessFiles };
 
 
+      /* ================= Additions 2026-12-13 (choix de San) =================
+         2 Retours/Avoirs · 3 Fiche produit unifiée · 5 Alerte rupture < 3 j
+         7 Résumé du jour (texte) · 8 Stock tous dépôts · 15 Pics inhabituels
+         19 Étiquettes d'emplacement · 20 Recherche vocale · 21 Mode réunion
+         23 Ancienneté FIFO · 24 Calcul de chargement · 27 Stock négatif
+         29 Espace de stockage · 30 Produits sans vente · 36 Assistant
+         questions · 37 Fiche dépôt · 40 Valeur du stock · 41 Export produit.
+         Données de référence manuelles (prix / poids / volume par produit,
+         capacité par dépôt) : DB.productRefs / DB.depotCapacites, persistées,
+         synchronisées et couvertes par Undo comme les seuils. Aucune saisie
+         manuelle de lignes de rapport : tout le reste est lecture seule. */
+
+      /* ---------- Références produit (prix, poids, volume) ---------- */
+      function prodRef(ck){
+        var r = (DB.productRefs || {})[ck];
+        return r && typeof r === "object" ? r : {};
+      }
+      function prodRefVal(ck, field){
+        var v = prodRef(ck)[field];
+        return (v == null || v === "" || !isFinite(num(v))) ? null : num(v);
+      }
+      function setProdRef(ck, field, value, code, designation){
+        if (!canEdit()){ toast("Rôle Lecture : modification désactivée."); return false; }
+        if (!DB.productRefs) DB.productRefs = {};
+        var cur = prodRef(ck);
+        var old = prodRefVal(ck, field);
+        var labels = { prix: "Prix unitaire", poids: "Poids (kg)", volume: "Volume (m³)" };
+        pushUndo((labels[field] || field) + " « " + (code || ck) + " » : " + (old != null ? fmt(old) : "—") + " → " + (value != null ? fmt(value) : "—"));
+        var next = { code: cur.code || code || "", designation: cur.designation || designation || "",
+                     prix: prodRefVal(ck, "prix"), poids: prodRefVal(ck, "poids"), volume: prodRefVal(ck, "volume") };
+        next[field] = value;
+        if (code) next.code = code;
+        if (designation) next.designation = designation;
+        if (next.prix == null && next.poids == null && next.volume == null) delete DB.productRefs[ck];
+        else DB.productRefs[ck] = next;
+        logHistory("Modification", "", "Références produit", "", (labels[field] || field) + " « " + (code || ck) + " » : " + (old != null ? fmt(old) : "—") + " → " + (value != null ? fmt(value) : "retiré"));
+        save();
+        return true;
+      }
+      function parseRefInput(raw){
+        var t = String(raw == null ? "" : raw).trim();
+        if (t === "") return null;
+        var v = parseFloat(t.replace(/\s/g, "").replace(",", "."));
+        return (isNaN(v) || !isFinite(v) || v < 0) ? undefined : v;
+      }
+      /* Catalogue produits connu : fiches de tous les dépôts + référentiel
+         mémorisé + références manuelles. */
+      function productCatalog(){
+        var map = {}, order = [];
+        function reg(code, designation){
+          var ck = ficheCodeKey(code || "");
+          if (!ck) return;
+          if (!map[ck]){ map[ck] = { key: ck, code: String(code || "").trim(), designation: "" }; order.push(ck); }
+          if (!map[ck].designation && designation) map[ck].designation = String(designation).trim();
+        }
+        DB.depots.forEach(function(d){ ficheData(d).forEach(function(p){ reg(p.code, p.designation); }); });
+        (DB.refs.produits || []).forEach(function(p){ reg(p.code, p.designation); });
+        Object.keys(DB.productRefs || {}).forEach(function(ck){ var r = DB.productRefs[ck]; reg(r.code || ck, r.designation); });
+        return order.map(function(k){ return map[k]; }).sort(function(a, b){ return a.code < b.code ? -1 : (a.code > b.code ? 1 : 0); });
+      }
+      function productInfo(ck){
+        var found = null;
+        productCatalog().forEach(function(p){ if (p.key === ck) found = p; });
+        return found || { key: ck, code: ck, designation: "" };
+      }
+      /* Stock d'un produit dans chaque dépôt (base réelle si connue, sinon
+         calculée — étiquetée honnêtement ligne par ligne). */
+      function productStockAll(ck){
+        var rows = [], total = 0;
+        DB.depots.forEach(function(d){
+          var prod = null;
+          ficheData(d).forEach(function(p){ if (p.key === ck) prod = p; });
+          if (!prod) return;
+          var base = stockBaseOf(prod);
+          rows.push({ depot: d, prod: prod, stock: base, reel: prod.reel, current: prod.current,
+                      baseLabel: prod.reel != null ? "réel (photographie)" : "calculé" });
+          total += base;
+        });
+        return { rows: rows, total: total };
+      }
+      function depotSelectHTML(id, value, withAll){
+        return '<select id="' + id + '">' + (withAll ? '<option value="all"' + (value === "all" ? " selected" : "") + '>Tous les dépôts</option>' : "") +
+          DB.depots.map(function(d){ return '<option value="' + d.id + '"' + (value === d.id ? " selected" : "") + '>' + esc(d.nom) + '</option>'; }).join("") + '</select>';
+      }
+      function monthOptionsHTML(value, withAll){
+        var months = summaryMonths();
+        if (months.indexOf(value) === -1 && value && value !== "all") months.unshift(value);
+        return (withAll ? '<option value="all"' + (value === "all" ? " selected" : "") + '>Tous les mois</option>' : "") +
+          months.map(function(ym){ return '<option value="' + ym + '"' + (value === ym ? " selected" : "") + '>' + esc(monthLabelFR(ym)) + '</option>'; }).join("");
+      }
+
+      /* ---------- 2 · Retours / Avoirs ---------- */
+      function retoursData(ym, depotId){
+        var rows = [];
+        ficheSourceRows().forEach(function(it){
+          if (it.section !== "vente") return;
+          var r = it.r, q = num(r.qteLivrer);
+          if (!(q < 0)) return;
+          if (ym !== "all" && monthOf(r.date) !== ym) return;
+          if (depotId !== "all"){
+            var d = depotById(depotId);
+            if (!d || !sameDepotName(r.depot, d.nom)) return;
+          }
+          rows.push({ r: r, qty: -q, age: r.date ? daysBetweenISO(r.date, todayISO()) : null });
+        });
+        rows.sort(function(a, b){ return String(b.r.date || "") < String(a.r.date || "") ? -1 : 1; });
+        var byDepot = {}, byProd = {};
+        rows.forEach(function(x){
+          var dn = depotLabel(x.r.depot || "—");
+          byDepot[dn] = (byDepot[dn] || 0) + x.qty;
+          var ck = ficheCodeKey(x.r.code || "");
+          if (!byProd[ck]) byProd[ck] = { code: x.r.code || "", designation: x.r.designation || "", qty: 0, n: 0 };
+          byProd[ck].qty += x.qty; byProd[ck].n++;
+        });
+        return { rows: rows, total: rows.reduce(function(a, x){ return a + x.qty; }, 0),
+                 byDepot: byDepot,
+                 byProd: Object.keys(byProd).map(function(k){ return byProd[k]; }).sort(function(a, b){ return b.qty - a.qty; }) };
+      }
+      function renderRetours(){
+        if (!ui.retMonth) ui.retMonth = "all";
+        var d = retoursData(ui.retMonth, ui.retDepot || "all");
+        var h = '<div class="page-head"><div><h2>Retours / Avoirs</h2></div></div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label>Mois<select id="retMonthSel">' + monthOptionsHTML(ui.retMonth, true) + '</select></label>' +
+          '<label>Dépôt' + depotSelectHTML("retDepotSel", ui.retDepot || "all", true) + '</label></div>' +
+          '<div class="stat-chips"><span class="chip b">Lignes de retour : ' + fmt(d.rows.length) + '</span>' +
+          '<span class="chip">Quantité retournée totale : ' + fmt(d.total) + '</span>' +
+          Object.keys(d.byDepot).sort().map(function(k){ return '<span class="chip">' + esc(k) + ' : ' + fmt(d.byDepot[k]) + '</span>'; }).join("") + '</div>';
+        if (!d.rows.length) h += '<div class="empty"><strong>Aucun retour sur la période</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Date</th><th>Dépôt</th><th>Code</th><th>Désignation</th><th class="num">Quantité retournée</th><th>N° Bon</th><th class="num">Âge (jours)</th></tr></thead><tbody>';
+          d.rows.forEach(function(x){
+            h += '<tr><td>' + (x.r.date ? fmtDateFr(x.r.date) : "—") + '</td><td>' + esc(depotLabel(x.r.depot || "")) + '</td><td>' + esc(x.r.code || "") + '</td><td>' + esc(x.r.designation || "") + '</td>' +
+              '<td class="num">' + fmt(x.qty) + '</td><td>' + esc(x.r.bonSortie || x.r.bonChargement || "") + '</td><td class="num">' + (x.age == null ? "—" : fmt(x.age)) + '</td></tr>';
+          });
+          h += '</tbody></table></div>';
+          h += '<h3 style="margin-top:16px">Totaux par produit</h3><div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Lignes</th><th class="num">Quantité retournée</th></tr></thead><tbody>' +
+            d.byProd.map(function(p){ return '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.designation) + '</td><td class="num">' + fmt(p.n) + '</td><td class="num">' + fmt(p.qty) + '</td></tr>'; }).join("") +
+            '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("retMonthSel").addEventListener("change", function(){ ui.retMonth = this.value; render(); });
+        $("retDepotSel").addEventListener("change", function(){ ui.retDepot = this.value; render(); });
+      }
+
+      /* ---------- 3 · Fiche produit unifiée + 8 · Stock tous dépôts
+                     + 41 · Export Excel du produit ---------- */
+      function productTimeline(ck, depotId){
+        var events = [];
+        ficheSourceRows().forEach(function(it){
+          var r = it.r, s = it.section;
+          if (ficheCodeKey(r.code || "") !== ck) return;
+          if (!r.date) return;
+          var dep = null, type = "", qty = 0, bon = "", ctx = "";
+          if (s === "production"){
+            dep = depotById(r.depotId); type = "Production"; qty = num(r.reception); bon = r.bon || "";
+          } else if (s === "transfert"){
+            var dIn = depotByName(r.recepteur || ""), dOut = depotByName(r.emetteur || "");
+            if (depotId !== "all"){
+              var sel = depotById(depotId);
+              if (sel && sameDepotName(r.recepteur, sel.nom)){ dep = sel; type = "Transfert entrant"; qty = num(r.reception); }
+              else if (sel && sameDepotName(r.emetteur, sel.nom)){ dep = sel; type = "Transfert sortant"; qty = -num(r.reception); }
+              else return;
+            } else {
+              dep = dIn || dOut; type = "Transfert"; qty = num(r.reception);
+              ctx = (r.emetteur || "") + " → " + (r.recepteur || "");
+            }
+            bon = r.bon || "";
+            if (!ctx) ctx = (r.emetteur || "") + " → " + (r.recepteur || "") + (r.chauffeur ? " • " + r.chauffeur : "");
+          } else if (s === "vente"){
+            dep = depotByName(r.depot || "") || depotById(r.depotId);
+            var q = num(r.qteLivrer);
+            type = q < 0 ? "Retour / Avoir" : "Vente"; qty = -q;
+            bon = r.bonSortie || r.bonChargement || "";
+            ctx = r.chauffeur || "";
+          }
+          if (depotId !== "all" && s !== "transfert" && (!dep || dep.id !== depotId)) return;
+          events.push({ date: r.date, type: type, depot: dep ? depotLabel(dep.nom) : depotLabel(r.depot || r.emetteur || ""), qty: qty, bon: bon, ctx: ctx });
+        });
+        (DB.expeditions || []).forEach(function(rep){
+          (rep.products || []).forEach(function(p){
+            if (ficheCodeKey(p.code || "") !== ck) return;
+            var dep = ficheResolveDepot(p.depot || "");
+            if (depotId !== "all" && (!dep || dep.id !== depotId)) return;
+            (p.details || []).forEach(function(dt){
+              events.push({ date: dt.dateExp || "", type: "Expéditions", depot: depotLabel(p.depot || ""), qty: -num(dt.qte), bon: "", ctx: dt.client || dt.clientCode || "" });
+            });
+          });
+        });
+        (DB.inventaires || []).forEach(function(inv){
+          if (depotId !== "all" && inv.depotId !== depotId) return;
+          (inv.lines || []).forEach(function(l){
+            if (ficheCodeKey(l.ref || "") !== ck) return;
+            events.push({ date: inv.type === "annuel" ? inv.period + "-12-31" : inv.period + "-01",
+              type: "Inventaire " + (inv.type === "annuel" ? "annuel" : "mensuel") + " — Écart",
+              depot: depotLabel(depotName(inv.depotId)), qty: l.ecart == null ? 0 : num(l.ecart), bon: "",
+              ctx: "CEGID " + (l.cegid == null ? "—" : fmt(l.cegid)) + " • REEL " + (l.reel == null ? "—" : fmt(l.reel)) });
+          });
+        });
+        events.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+        return events;
+      }
+      function openProduit(ck, depotId){
+        ui.prodKey = ck;
+        if (depotId !== undefined) ui.prodDepot = depotId;
+        ui.view = "produit";
+        render(); window.scrollTo(0, 0);
+      }
+      function renderProduit(){
+        var catalog = productCatalog();
+        if (!ui.prodKey && catalog.length) ui.prodKey = catalog[0].key;
+        var ck = ui.prodKey || "";
+        var info = productInfo(ck);
+        var depotId = ui.prodDepot || "all";
+        var h = '<div class="page-head"><div><h2>Fiche produit</h2></div>' +
+          (ck ? '<div class="head-actions"><button class="btn" id="btnProdExport">' + ICONS.dl + 'Exporter Excel</button></div>' : '') + '</div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label style="flex:1 1 300px;max-width:480px">Produit<select id="prodSel">' +
+          catalog.map(function(p){ return '<option value="' + esc(p.key) + '"' + (p.key === ck ? " selected" : "") + '>' + esc(p.code) + (p.designation ? " — " + esc(p.designation) : "") + '</option>'; }).join("") + '</select></label>' +
+          '<label>Dépôt' + depotSelectHTML("prodDepotSel", depotId, true) + '</label></div>';
+        if (!ck){
+          h += '<div class="empty"><strong>Aucun produit connu</strong></div></div>';
+          $("main").innerHTML = h; return;
+        }
+        var stock = productStockAll(ck);
+        h += '<div class="stat-chips"><span class="chip b">' + esc(info.code) + (info.designation ? " — " + esc(info.designation) : "") + '</span>' +
+          '<span class="chip">Stock total tous dépôts : ' + fmt(stock.total) + '</span></div>';
+        /* 8 · Stock par dépôt */
+        h += '<h3 style="margin-top:14px">Stock par dépôt</h3>';
+        if (!stock.rows.length) h += '<div class="empty"><strong>Produit absent des fiches de stock</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Dépôt</th><th class="num">Stock</th><th>Base</th><th class="num">Stock calculé</th><th class="num">Stock réel</th></tr></thead><tbody>' +
+            stock.rows.map(function(x){
+              return '<tr><td>' + esc(depotLabel(x.depot.nom)) + '</td><td class="num"><strong>' + fmt(x.stock) + '</strong></td><td>' + esc(x.baseLabel) + '</td>' +
+                '<td class="num">' + fmt(x.current) + '</td><td class="num">' + (x.reel != null ? fmt(x.reel) : "—") + '</td></tr>';
+            }).join("") +
+            '<tr><td><strong>Total</strong></td><td class="num"><strong>' + fmt(stock.total) + '</strong></td><td></td><td></td><td></td></tr>' +
+            '</tbody></table></div>';
+        }
+        /* Références manuelles du produit */
+        var ref = { prix: prodRefVal(ck, "prix"), poids: prodRefVal(ck, "poids"), volume: prodRefVal(ck, "volume") };
+        h += '<h3 style="margin-top:16px">Références du produit</h3><div class="filters" style="margin-bottom:6px">' +
+          '<label>Prix unitaire<input type="number" id="refPrix" min="0" step="any" value="' + (ref.prix != null ? esc(String(ref.prix)) : "") + '" placeholder="—"></label>' +
+          '<label>Poids (kg)<input type="number" id="refPoids" min="0" step="any" value="' + (ref.poids != null ? esc(String(ref.poids)) : "") + '" placeholder="—"></label>' +
+          '<label>Volume (m³)<input type="number" id="refVolume" min="0" step="any" value="' + (ref.volume != null ? esc(String(ref.volume)) : "") + '" placeholder="—"></label>' +
+          (canEdit() ? '<button type="button" class="btn" id="btnRefSave">Enregistrer les références</button>' : '') + '</div>' +
+          '<div class="msub">Références saisies manuellement (catalogue) — utilisées par la valeur du stock, le calcul de chargement et l\u2019espace de stockage. Vides par défaut, jamais inventées.</div>';
+        /* Chronologie unifiée */
+        var events = productTimeline(ck, depotId);
+        h += '<h3 style="margin-top:16px">Chronologie (' + fmt(events.length) + ' événement(s))</h3>';
+        if (!events.length) h += '<div class="empty"><strong>Aucun événement pour ce produit</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Date</th><th>Type</th><th>Dépôt</th><th class="num">Quantité (+ entrée / − sortie)</th><th>N° Bon</th><th>Contexte</th></tr></thead><tbody>' +
+            events.map(function(e){
+              return '<tr><td>' + (e.date ? fmtDateFr(e.date) : "—") + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.depot) + '</td>' +
+                '<td class="num">' + fmtSigned(e.qty) + '</td><td>' + esc(e.bon) + '</td><td>' + esc(e.ctx) + '</td></tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("prodSel").addEventListener("change", function(){ ui.prodKey = this.value; render(); });
+        $("prodDepotSel").addEventListener("change", function(){ ui.prodDepot = this.value; render(); });
+        var be = $("btnProdExport");
+        if (be) be.addEventListener("click", function(){ exportProduitExcel(ck, depotId); });
+        var br = $("btnRefSave");
+        if (br) br.addEventListener("click", function(){
+          var fields = [["prix", $("refPrix").value], ["poids", $("refPoids").value], ["volume", $("refVolume").value]];
+          for (var i = 0; i < fields.length; i++){
+            var v = parseRefInput(fields[i][1]);
+            if (v === undefined){ toast("Valeur invalide : saisissez un nombre supérieur ou égal à 0, ou laissez vide."); return; }
+            if (v !== prodRefVal(ck, fields[i][0])) setProdRef(ck, fields[i][0], v, info.code, info.designation);
+          }
+          render(); toast("Références enregistrées : " + info.code + ".");
+        });
+      }
+      function exportProduitExcel(ck, depotId){
+        var info = productInfo(ck);
+        var events = productTimeline(ck, depotId);
+        var stock = productStockAll(ck);
+        var aoa = [["Fiche produit — " + info.code + (info.designation ? " — " + info.designation : "")],
+                   ["Dépôt : " + (depotId === "all" ? "Tous les dépôts" : depotLabel(depotName(depotId)))],
+                   ["Stock total tous dépôts", stock.total],
+                   [],
+                   ["Date", "Type", "Dépôt", "Quantité (+ entrée / − sortie)", "N° Bon", "Contexte"]];
+        events.forEach(function(e){ aoa.push([e.date ? fmtDateFr(e.date) : "", e.type, e.depot, e.qty, e.bon, e.ctx]); });
+        aoa.push([], ["Stock par dépôt"], ["Dépôt", "Stock", "Base", "Stock calculé", "Stock réel"]);
+        stock.rows.forEach(function(x){ aoa.push([depotLabel(x.depot.nom), x.stock, x.baseLabel, x.current, x.reel == null ? "" : x.reel]); });
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!cols"] = [{ wch: 14 }, { wch: 34 }, { wch: 16 }, { wch: 30 }, { wch: 18 }, { wch: 34 }];
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Fiche produit");
+        XLSX.writeFile(wb, "Fiche produit " + cleanFileName(info.code) + ".xlsx");
+        logHistory("Export", "", "Fiche produit", "", "Chronologie « " + info.code + " » exportée (" + fmt(events.length) + " événement(s))");
+        save();
+        toast("Fiche produit téléchargée.");
+      }
+
+      /* ---------- 5 · Rupture imminente + 27 · Stock négatif (alertes) ---------- */
+      function ruptureList(depotIdOrNull){
+        return couvertureData().rows.filter(function(x){
+          return x.days < 3 && x.stock > 0 && (!depotIdOrNull || x.depot.id === depotIdOrNull);
+        });
+      }
+      function negativeStockList(depotIdOrNull){
+        var out = [];
+        DB.depots.forEach(function(d){
+          if (depotIdOrNull && d.id !== depotIdOrNull) return;
+          ficheData(d).forEach(function(p){ if (p.current < 0) out.push({ depot: d, prod: p }); });
+        });
+        out.sort(function(a, b){ return a.prod.current - b.prod.current; });
+        return out;
+      }
+      function openAlertListModal(kind){
+        var title, body;
+        if (kind === "rupture"){
+          var list = ruptureList(ui.depotId === "all" ? null : ui.depotId);
+          title = "Rupture imminente — couverture inférieure à 3 jours";
+          body = !list.length ? '<div class="empty"><strong>Aucun produit en rupture imminente</strong></div>' :
+            '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th>Dépôt</th><th class="num">Stock</th><th class="num">Couverture (jours)</th><th>Rupture estimée</th></tr></thead><tbody>' +
+            list.map(function(x){ return '<tr><td>' + esc(x.prod.code) + '</td><td>' + esc(x.prod.designation) + '</td><td>' + esc(depotLabel(x.depot.nom)) + '</td><td class="num">' + fmt(x.stock) + '</td><td class="num">' + fmt(x.days) + '</td><td>' + fmtDateFr(x.rupture) + '</td></tr>'; }).join("") +
+            '</tbody></table></div>';
+        } else {
+          var neg = negativeStockList(ui.depotId === "all" ? null : ui.depotId);
+          title = "Stock calculé négatif — erreur de données probable";
+          body = !neg.length ? '<div class="empty"><strong>Aucun stock négatif</strong></div>' :
+            '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th>Dépôt</th><th class="num">Stock calculé</th><th class="num">Stock réel</th></tr></thead><tbody>' +
+            neg.map(function(x){ return '<tr><td>' + esc(x.prod.code) + '</td><td>' + esc(x.prod.designation) + '</td><td>' + esc(depotLabel(x.depot.nom)) + '</td><td class="num">' + fmt(x.prod.current) + '</td><td class="num">' + (x.prod.reel != null ? fmt(x.prod.reel) : "—") + '</td></tr>'; }).join("") +
+            '</tbody></table></div>';
+        }
+        openModal('<h3>' + esc(title) + '</h3>' + body + '<div style="margin-top:14px;text-align:right"><button type="button" class="btn" id="alertListClose">Fermer</button></div>', true);
+        $("alertListClose").addEventListener("click", closeModal);
+      }
+
+      /* ---------- 7 · Résumé du jour (texte à copier) ---------- */
+      function resumeJourText(){
+        var ctx = dashContext();
+        var j = ctx.jour;
+        var depotLbl = ui.depotId === "all" ? "Tous les dépôts" : depotLabel(depotName(ui.depotId));
+        var lines = [
+          "LOGISTOCK — Résumé du " + fmtDateFr(ui.date),
+          "Dépôt : " + depotLbl,
+          "Production : " + fmt(j.rec),
+          "Transferts entrants : " + fmt(j.entrants),
+          "Transferts sortants : " + fmt(j.sortants),
+          "Ventes : " + fmt(j.ventes),
+          "Rotations : " + fmt(j.rot) + " (10T : " + fmt(j.rotCamion["10T"]) + " • 20T : " + fmt(j.rotCamion["20T"]) + ")"
+        ];
+        return lines.join("\n");
+      }
+      function copyResumeJour(){
+        var txt = resumeJourText();
+        function done(){ toast("Résumé du jour copié."); }
+        function fallback(){
+          var ta = document.createElement("textarea");
+          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch(e){}
+          document.body.removeChild(ta);
+          if (ok) done();
+          else openModal('<h3>Résumé du jour</h3><textarea readonly style="width:100%;min-height:170px">' + esc(txt) + '</textarea><div style="margin-top:12px;text-align:right"><button type="button" class="btn" id="resumeClose">Fermer</button></div>');
+          var rc = $("resumeClose"); if (rc) rc.addEventListener("click", closeModal);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(done, fallback);
+        } else fallback();
+      }
+
+      /* ---------- 15 · Pics inhabituels (dans Contrôle des lignes) ---------- */
+      /* Règle : une ligne du mois contrôlé est un « pic » si sa quantité
+         dépasse 2 × la quantité quotidienne moyenne du même produit et du
+         même type d'opération sur tout l'historique disponible (moyenne =
+         total ÷ jours avec mouvement, au moins 3 jours d'historique).
+         Retours (Vente négative) exclus. */
+      function spikeScan(ym, depotId){
+        var hist = {};
+        ficheSourceRows().forEach(function(it){
+          var r = it.r, s = it.section;
+          if (!r.date) return;
+          var q = num(r[FIELD_DEFS[s].qtyKey]);
+          if (s === "vente" && q < 0) return;
+          if (!(q > 0)) return;
+          var k = s + "|" + ficheCodeKey(r.code || "");
+          if (!hist[k]) hist[k] = { total: 0, days: {} };
+          hist[k].total += q;
+          hist[k].days[r.date] = (hist[k].days[r.date] || 0) + q;
+        });
+        var nameToYm = {};
+        PERIODS.forEach(function(p){ SECTIONS.forEach(function(s){
+          DB.rows[p][s].forEach(function(r){ if (r.date && r.date.length >= 7 && r.mois) nameToYm[stripAcc(r.mois)] = r.date.slice(0, 7); });
+        });});
+        var out = [];
+        PERIODS.forEach(function(p){ SECTIONS.forEach(function(s){
+          DB.rows[p][s].forEach(function(r){
+            if (ctlMonthKey(r, nameToYm) !== ym) return;
+            var q = num(r[FIELD_DEFS[s].qtyKey]);
+            if (s === "vente" && q < 0) return;
+            if (!(q > 0)) return;
+            if (depotId !== "all"){
+              var d = depotById(depotId);
+              if (!d || !rowConcernsDepot(s, r, d)) return;
+            }
+            var hst = hist[s + "|" + ficheCodeKey(r.code || "")];
+            if (!hst) return;
+            var nDays = Object.keys(hst.days).length;
+            if (nDays < 3) return;
+            var avg = hst.total / nDays;
+            if (avg > 0 && q > 2 * avg) out.push({ period: p, section: s, r: r, qty: q, avg: avg, nDays: nDays });
+          });
+        });});
+        out.sort(function(a, b){ return (b.qty / b.avg) - (a.qty / a.avg); });
+        return out;
+      }
+
+
+      /* ---------- 19 · Étiquettes d'emplacement (Outils) ---------- */
+      var EMPL_SIZES = {
+        grand: { label: "Grand — 2 × 4 (8 par feuille)", cols: 2, rows: 4, font: "30pt" },
+        moyen: { label: "Moyen — 3 × 6 (18 par feuille)", cols: 3, rows: 6, font: "19pt" },
+        petit: { label: "Petit — 5 × 13 (65 par feuille)", cols: 5, rows: 13, font: "11pt" }
+      };
+      function emplacementLabels(){
+        var names = String(ui.emplText || "").split("\n").map(function(s){ return s.trim(); }).filter(function(s){ return s; });
+        var rep = Math.max(1, Math.min(200, parseInt(ui.emplRepeat, 10) || 1));
+        var out = [];
+        names.forEach(function(n){ for (var i = 0; i < rep; i++) out.push(n); });
+        return out;
+      }
+      function emplacementSheetsHTML(){
+        var size = EMPL_SIZES[ui.emplSize] || EMPL_SIZES.grand;
+        var labels = emplacementLabels();
+        if (!labels.length) return '<div class="empty"><strong>Saisissez au moins un emplacement (un par ligne)</strong></div>';
+        var per = size.cols * size.rows, sheets = [];
+        for (var i = 0; i < labels.length; i += per) sheets.push(labels.slice(i, i + per));
+        return sheets.map(function(sheet){
+          var cells = sheet.map(function(n){
+            return '<div class="qr-cell dashed empl-cell" style="font-size:' + size.font + '">' + esc(n) + '</div>';
+          }).join("");
+          for (var k = sheet.length; k < per; k++) cells += '<div class="qr-cell dashed"></div>';
+          return '<div class="qr-sheet"><div class="qr-grid" style="grid-template-columns:repeat(' + size.cols + ',1fr);grid-template-rows:repeat(' + size.rows + ',1fr)">' + cells + '</div></div>';
+        }).join("");
+      }
+      function renderEtiquettesEmplacements(){
+        if (ui.emplText == null) ui.emplText = "";
+        if (!ui.emplSize) ui.emplSize = "grand";
+        if (!ui.emplRepeat) ui.emplRepeat = 1;
+        var labels = emplacementLabels();
+        var h = '<div class="page-head"><div><h2>Étiquettes d\u2019emplacement</h2></div>' +
+          '<div class="head-actions"><button type="button" class="btn primary" id="btnEmplPrint"' + (labels.length ? "" : " disabled") + '>Imprimer (' + fmt(labels.length) + ' étiquette(s))</button></div></div>';
+        h += '<div class="panel"><div class="filters" style="align-items:flex-start">' +
+          '<label style="flex:1 1 320px;max-width:520px">Emplacements (un par ligne)<textarea id="emplText" rows="6" placeholder="A1&#10;A2&#10;Allée B — Niveau 3">' + esc(ui.emplText) + '</textarea></label>' +
+          '<label>Taille<select id="emplSizeSel">' + Object.keys(EMPL_SIZES).map(function(k){ return '<option value="' + k + '"' + (ui.emplSize === k ? " selected" : "") + '>' + esc(EMPL_SIZES[k].label) + '</option>'; }).join("") + '</select></label>' +
+          '<label>Répétitions par emplacement<input type="number" id="emplRepeat" min="1" max="200" step="1" value="' + esc(String(ui.emplRepeat)) + '"></label></div>' +
+          '<div id="emplPreview">' + emplacementSheetsHTML() + '</div></div>';
+        $("main").innerHTML = h;
+        function refresh(){ var p = $("emplPreview"); if (p) p.innerHTML = emplacementSheetsHTML();
+          var b = $("btnEmplPrint"); var n = emplacementLabels().length;
+          if (b){ b.disabled = !n; b.textContent = "Imprimer (" + fmt(n) + " étiquette(s))"; } }
+        $("emplText").addEventListener("input", function(){ ui.emplText = this.value; refresh(); });
+        $("emplSizeSel").addEventListener("change", function(){ ui.emplSize = this.value; refresh(); });
+        $("emplRepeat").addEventListener("input", function(){ ui.emplRepeat = this.value; refresh(); });
+        $("btnEmplPrint").addEventListener("click", function(){
+          var area = $("qrPrintArea");
+          if (!area){ area = document.createElement("div"); area.id = "qrPrintArea"; document.body.appendChild(area); }
+          area.innerHTML = emplacementSheetsHTML();
+          document.body.classList.add("printing-qr");
+          function cleanup(){ document.body.classList.remove("printing-qr"); window.removeEventListener("afterprint", cleanup); }
+          window.addEventListener("afterprint", cleanup);
+          setTimeout(cleanup, 120000);
+          window.print();
+        });
+      }
+
+      /* ---------- 20 · Recherche vocale (Web Speech API, fr-FR) ---------- */
+      function voiceSearchSupported(){
+        return typeof window !== "undefined" && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      }
+      function startVoiceSearch(){
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR){ toast("Recherche vocale non disponible sur cet appareil ou ce navigateur."); return; }
+        var rec;
+        try { rec = new SR(); } catch(e){ toast("Recherche vocale non disponible sur cet appareil ou ce navigateur."); return; }
+        rec.lang = "fr-FR";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        var btn = $("btnVoiceSearch");
+        if (btn) btn.disabled = true;
+        toast("Parlez… (la reconnaissance vocale du navigateur peut exiger une connexion Internet)");
+        rec.onresult = function(ev){
+          var txt = "";
+          try { txt = ev.results[0][0].transcript || ""; } catch(e){}
+          if (txt){
+            ui.gq = txt.trim();
+            render();
+            var inp = $("gqInput"); if (inp) inp.focus();
+          }
+        };
+        rec.onerror = function(ev){
+          toast("Recherche vocale impossible" + (ev && ev.error ? " (" + ev.error + ")" : "") + " — vérifiez le micro et la connexion.");
+          if (btn) btn.disabled = false;
+        };
+        rec.onend = function(){ if (btn) btn.disabled = false; };
+        try { rec.start(); } catch(e){ toast("Recherche vocale impossible à démarrer."); if (btn) btn.disabled = false; }
+      }
+
+      /* ---------- 21 · Mode réunion ---------- */
+      function openReunion(){
+        var ctx = dashContext();
+        var specs = dashSpecs(ctx);
+        var box = $("reunionBox");
+        if (!box){
+          box = document.createElement("div");
+          box.id = "reunionBox"; box.className = "reunion"; box.setAttribute("aria-hidden", "true");
+          document.body.appendChild(box);
+        }
+        var depotLbl = ui.depotId === "all" ? "Tous les dépôts" : depotLabel(depotName(ui.depotId));
+        var periodLbl = ctx.rng === "mois" ? monthLabelFR(ui.month) : (ctx.rng === "7jours" ? "7 derniers jours" : fmtDateFr(ui.date));
+        box.innerHTML =
+          '<div class="reunion-head"><div><div class="reunion-title">LOGISTOCK</div>' +
+          '<div class="reunion-sub">' + esc(depotLbl) + ' • ' + esc(periodLbl) + '</div></div>' +
+          '<button type="button" class="btn" id="btnReunionClose">Quitter (Échap)</button></div>' +
+          '<div class="reunion-kpis">' +
+          specs.map(function(s){
+            return '<div class="reunion-kpi" style="border-top:6px solid ' + s.color + '"><div class="rk-l">' + esc(s.label) + '</div><div class="rk-v">' + fmt(s.val) + '</div></div>';
+          }).join("") +
+          '<div class="reunion-kpi" style="border-top:6px solid #7b3fe4"><div class="rk-l">Rotations (' + esc(ctx.rngLbl) + ')</div><div class="rk-v">' + fmt(ctx.actCur.rot) + '</div>' +
+          '<div class="rk-sub">10T : ' + fmt(ctx.actCur.rotCamion["10T"]) + ' • 20T : ' + fmt(ctx.actCur.rotCamion["20T"]) + '</div></div>' +
+          '</div>' +
+          '<div class="reunion-chart"><h3>Production par mois</h3>' + monthBarsHTML() + '</div>';
+        box.classList.add("open");
+        box.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        $("btnReunionClose").addEventListener("click", closeReunion);
+      }
+      function closeReunion(){
+        var box = $("reunionBox");
+        if (box){ box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); box.innerHTML = ""; }
+        document.body.style.overflow = "";
+      }
+
+      /* ---------- 23 · Ancienneté du stock (FIFO estimé) ---------- */
+      /* File FIFO par (dépôt, produit) : lot d'ancrage (photographie /
+         ouverture manuelle) puis entrées chronologiques ; chaque sortie
+         consomme les lots les plus anciens. Estimation à partir de
+         l'historique des mouvements — étiquetée comme telle. */
+      function fifoData(depotId){
+        var out = [], today = todayISO();
+        DB.depots.forEach(function(d){
+          if (depotId !== "all" && d.id !== depotId) return;
+          ficheData(d).forEach(function(p){
+            var lots = [];
+            if (p.anchor && p.anchor.qty > 0) lots.push({ date: p.anchor.date || "", qty: p.anchor.qty });
+            p.lines.forEach(function(m){
+              if (m.qtyIn > 0) lots.push({ date: m.date, qty: m.qtyIn });
+              var outQty = m.qtyOut || 0;
+              while (outQty > 0 && lots.length){
+                var take = Math.min(outQty, lots[0].qty);
+                lots[0].qty -= take; outQty -= take;
+                if (lots[0].qty <= 0) lots.shift();
+              }
+            });
+            var remaining = lots.reduce(function(a, l){ return a + l.qty; }, 0);
+            if (!(remaining > 0) || !lots.length) return;
+            var oldest = lots[0];
+            out.push({ depot: d, prod: p, remaining: remaining, oldestDate: oldest.date,
+                       oldestQty: oldest.qty, age: oldest.date ? daysBetweenISO(oldest.date, today) : null,
+                       stock: stockBaseOf(p) });
+          });
+        });
+        out.sort(function(a, b){ return String(a.oldestDate) < String(b.oldestDate) ? -1 : 1; });
+        return out;
+      }
+      function renderFifo(){
+        var list = fifoData(ui.fifoDepot || "all");
+        var showDepot = (ui.fifoDepot || "all") === "all";
+        var h = '<div class="page-head"><div><h2>Ancienneté du stock (FIFO)</h2></div></div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label>Dépôt' + depotSelectHTML("fifoDepotSel", ui.fifoDepot || "all", true) + '</label></div>' +
+          '<div class="msub" style="margin-bottom:10px">Estimation FIFO à partir de l\u2019historique des mouvements : les sorties consomment d\u2019abord les entrées les plus anciennes. Le lot restant le plus ancien est affiché en premier.</div>';
+        if (!list.length) h += '<div class="empty"><strong>Aucun stock restant estimé</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th>' + (showDepot ? '<th>Dépôt</th>' : '') +
+            '<th>Entrée du lot le plus ancien</th><th class="num">Âge (jours)</th><th class="num">Quantité du lot</th><th class="num">Stock restant estimé</th><th class="num">Stock (base)</th></tr></thead><tbody>' +
+            list.map(function(x){
+              return '<tr><td>' + esc(x.prod.code) + '</td><td>' + esc(x.prod.designation) + '</td>' + (showDepot ? '<td>' + esc(depotLabel(x.depot.nom)) + '</td>' : '') +
+                '<td>' + (x.oldestDate ? fmtDateFr(x.oldestDate) : "—") + '</td><td class="num">' + (x.age == null ? "—" : fmt(x.age)) + '</td>' +
+                '<td class="num">' + fmt(x.oldestQty) + '</td><td class="num">' + fmt(x.remaining) + '</td><td class="num">' + fmt(x.stock) + '</td></tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("fifoDepotSel").addEventListener("change", function(){ ui.fifoDepot = this.value; render(); });
+      }
+
+      /* ---------- 24 · Calcul de chargement (camion) ---------- */
+      var CAMION_VOL = { "10T": 35, "20T": 60 }; // volumes utiles indicatifs (m³)
+      function camionTotals(){
+        var weight = 0, volume = 0, missing = 0, units = 0;
+        (ui.camionItems || []).forEach(function(it){
+          var qty = num(it.qty); units += qty;
+          var w = prodRefVal(it.ck, "poids"), v = prodRefVal(it.ck, "volume");
+          if (w == null || v == null) missing++;
+          if (w != null) weight += w * qty;
+          if (v != null) volume += v * qty;
+        });
+        var suggestion = "";
+        if ((ui.camionItems || []).length && !missing){
+          if (weight <= 10000 && volume <= CAMION_VOL["10T"]) suggestion = "Un camion 10T suffit (1 rotation).";
+          else if (weight <= 20000 && volume <= CAMION_VOL["20T"]) suggestion = "Un camion 20T est nécessaire (1 rotation).";
+          else {
+            var rot = Math.max(Math.ceil(weight / 20000), Math.ceil(volume / CAMION_VOL["20T"]));
+            suggestion = "Plusieurs rotations 20T nécessaires : " + fmt(rot) + " rotation(s) estimée(s).";
+          }
+        }
+        return { weight: weight, volume: volume, missing: missing, units: units, suggestion: suggestion };
+      }
+      function renderCalculCamion(){
+        if (!ui.camionItems) ui.camionItems = [];
+        var catalog = productCatalog();
+        var t = camionTotals();
+        var h = '<div class="page-head"><div><h2>Calcul de chargement</h2></div></div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label style="flex:1 1 300px;max-width:480px">Produit<select id="camProdSel">' +
+          catalog.map(function(p){ return '<option value="' + esc(p.key) + '">' + esc(p.code) + (p.designation ? " — " + esc(p.designation) : "") + '</option>'; }).join("") + '</select></label>' +
+          '<label>Quantité<input type="number" id="camQty" min="1" step="any" value="1"></label>' +
+          '<button type="button" class="btn primary" id="btnCamAdd">Ajouter</button></div>';
+        if (!ui.camionItems.length) h += '<div class="empty"><strong>Aucun produit dans le chargement</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Quantité</th><th class="num">Poids unit. (kg)</th><th class="num">Volume unit. (m³)</th><th class="num">Poids total (kg)</th><th class="num">Volume total (m³)</th><th></th></tr></thead><tbody>';
+          ui.camionItems.forEach(function(it, ix){
+            var info = productInfo(it.ck);
+            var w = prodRefVal(it.ck, "poids"), v = prodRefVal(it.ck, "volume");
+            h += '<tr><td>' + esc(info.code) + '</td><td>' + esc(info.designation) + '</td>' +
+              '<td class="num"><input type="number" min="0" step="any" value="' + esc(String(it.qty)) + '" data-cam-qty="' + ix + '" style="width:90px" aria-label="Quantité"></td>' +
+              '<td class="num"><input type="number" min="0" step="any" value="' + (w != null ? esc(String(w)) : "") + '" placeholder="—" data-cam-ref="poids|' + ix + '" style="width:100px" aria-label="Poids unitaire en kg"></td>' +
+              '<td class="num"><input type="number" min="0" step="any" value="' + (v != null ? esc(String(v)) : "") + '" placeholder="—" data-cam-ref="volume|' + ix + '" style="width:100px" aria-label="Volume unitaire en m³"></td>' +
+              '<td class="num">' + (w != null ? fmt(w * num(it.qty)) : "—") + '</td>' +
+              '<td class="num">' + (v != null ? fmt(v * num(it.qty)) : "—") + '</td>' +
+              '<td><button type="button" class="btn small danger" data-cam-del="' + ix + '">Retirer</button></td></tr>';
+          });
+          h += '</tbody></table></div>';
+          h += '<div class="stat-chips" style="margin-top:14px"><span class="chip b">Unités : ' + fmt(t.units) + '</span>' +
+            '<span class="chip">Poids estimé : ' + fmt(t.weight) + ' kg</span>' +
+            '<span class="chip">Volume estimé : ' + fmt(t.volume) + ' m³</span></div>';
+          if (t.missing) h += '<div class="alert" style="cursor:default;margin-top:10px">' + WARN_SVG + '<span><b>Références manquantes : ' + fmt(t.missing) + ' produit(s)</b> — saisissez leur poids et volume unitaires ci-dessus (enregistrés dans le catalogue) pour une estimation complète.</span></div>';
+          else if (t.suggestion) h += '<div class="alert info" style="cursor:default;margin-top:10px">' + WARN_SVG + '<span><b>' + esc(t.suggestion) + '</b> Volumes utiles indicatifs : 10T ≈ ' + CAMION_VOL["10T"] + ' m³, 20T ≈ ' + CAMION_VOL["20T"] + ' m³.</span></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("btnCamAdd").addEventListener("click", function(){
+          var ck = $("camProdSel").value;
+          var qty = parseRefInput($("camQty").value);
+          if (!ck || qty === undefined || qty == null || qty <= 0){ toast("Choisissez un produit et une quantité supérieure à 0."); return; }
+          var found = null;
+          ui.camionItems.forEach(function(it){ if (it.ck === ck) found = it; });
+          if (found) found.qty = num(found.qty) + qty;
+          else ui.camionItems.push({ ck: ck, qty: qty });
+          render();
+        });
+        $("main").querySelectorAll("[data-cam-qty]").forEach(function(inp){
+          inp.addEventListener("change", function(){
+            var ix = +this.getAttribute("data-cam-qty");
+            var v = parseRefInput(this.value);
+            if (v === undefined || v == null){ toast("Quantité invalide."); render(); return; }
+            ui.camionItems[ix].qty = v; render();
+          });
+        });
+        $("main").querySelectorAll("[data-cam-ref]").forEach(function(inp){
+          inp.addEventListener("change", function(){
+            var parts = this.getAttribute("data-cam-ref").split("|");
+            var it = ui.camionItems[+parts[1]];
+            var v = parseRefInput(this.value);
+            if (v === undefined){ toast("Valeur invalide : nombre supérieur ou égal à 0, ou vide."); render(); return; }
+            var info = productInfo(it.ck);
+            if (setProdRef(it.ck, parts[0], v, info.code, info.designation)) render();
+          });
+        });
+        $("main").querySelectorAll("[data-cam-del]").forEach(function(b){
+          b.addEventListener("click", function(){
+            ui.camionItems.splice(+this.getAttribute("data-cam-del"), 1); render();
+          });
+        });
+      }
+
+      /* ---------- 29 · Espace de stockage + 40 · Valeur du stock ---------- */
+      function espaceData(){
+        var rows = [], totVol = 0, totMissing = 0;
+        DB.depots.forEach(function(d){
+          var vol = 0, missing = 0, units = 0;
+          ficheData(d).forEach(function(p){
+            var stock = stockBaseOf(p);
+            if (!(stock > 0)) return;
+            units += stock;
+            var v = prodRefVal(p.key, "volume");
+            if (v == null) missing++;
+            else vol += v * stock;
+          });
+          var cap = (DB.depotCapacites || {})[d.id];
+          cap = (cap == null || cap === "" || !isFinite(num(cap))) ? null : num(cap);
+          rows.push({ depot: d, volume: vol, missing: missing, units: units, capacity: cap,
+                      occupancy: cap && cap > 0 ? vol / cap * 100 : null });
+          totVol += vol; totMissing += missing;
+        });
+        return { rows: rows, totalVolume: totVol, totalMissing: totMissing };
+      }
+      function renderEspace(){
+        var d = espaceData();
+        var h = '<div class="page-head"><div><h2>Espace de stockage</h2></div></div>';
+        h += '<div class="panel"><div class="stat-chips"><span class="chip b">Volume occupé estimé : ' + fmt(d.totalVolume) + ' m³</span>' +
+          (d.totalMissing ? '<span class="chip a">Volumes manquants : ' + fmt(d.totalMissing) + ' produit(s)</span>' : '') + '</div>' +
+          '<div class="msub" style="margin:8px 0 12px">Volume estimé = stock (réel si connu, sinon calculé) × volume unitaire du catalogue. La capacité de chaque dépôt est saisie manuellement.</div>';
+        if (!d.rows.length) h += '<div class="empty"><strong>Aucun dépôt</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Dépôt</th><th class="num">Unités en stock</th><th class="num">Volume occupé estimé (m³)</th><th class="num">Produits sans volume</th><th class="num">Capacité (m³)</th><th class="num">Occupation %</th></tr></thead><tbody>' +
+            d.rows.map(function(x){
+              return '<tr><td>' + esc(depotLabel(x.depot.nom)) + '</td><td class="num">' + fmt(x.units) + '</td><td class="num">' + fmt(x.volume) + '</td>' +
+                '<td class="num">' + fmt(x.missing) + '</td>' +
+                '<td class="num"><input type="number" min="0" step="any" value="' + (x.capacity != null ? esc(String(x.capacity)) : "") + '" placeholder="—" data-cap-depot="' + esc(x.depot.id) + '" style="width:110px" aria-label="Capacité du dépôt en m³"></td>' +
+                '<td class="num">' + (x.occupancy != null ? fmt(x.occupancy) + ' %' : "—") + '</td></tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("main").querySelectorAll("[data-cap-depot]").forEach(function(inp){
+          inp.addEventListener("change", function(){
+            if (!canEdit()){ toast("Rôle Lecture : modification désactivée."); render(); return; }
+            var depotId = this.getAttribute("data-cap-depot");
+            var v = parseRefInput(this.value);
+            if (v === undefined){ toast("Capacité invalide : nombre supérieur ou égal à 0, ou vide."); render(); return; }
+            if (!DB.depotCapacites) DB.depotCapacites = {};
+            var old = DB.depotCapacites[depotId];
+            pushUndo("Capacité « " + depotName(depotId) + " » : " + (old != null ? fmt(old) : "—") + " → " + (v != null ? fmt(v) : "—") + " m³");
+            if (v == null) delete DB.depotCapacites[depotId]; else DB.depotCapacites[depotId] = v;
+            logHistory("Modification", "", "Espace de stockage", depotName(depotId), "Capacité : " + (old != null ? fmt(old) : "—") + " → " + (v != null ? fmt(v) : "retirée") + " m³");
+            save(); render(); toast("Capacité enregistrée.");
+          });
+        });
+      }
+      function valeurData(depotId){
+        var rows = [], total = 0, missing = 0;
+        DB.depots.forEach(function(d){
+          if (depotId !== "all" && d.id !== depotId) return;
+          var val = 0, miss = 0, units = 0;
+          ficheData(d).forEach(function(p){
+            var stock = stockBaseOf(p);
+            if (!(stock > 0)) return;
+            units += stock;
+            var prix = prodRefVal(p.key, "prix");
+            if (prix == null) miss++;
+            else val += prix * stock;
+          });
+          rows.push({ depot: d, value: val, missing: miss, units: units });
+          total += val; missing += miss;
+        });
+        return { rows: rows, total: total, missing: missing };
+      }
+      function renderValeur(){
+        var depotId = ui.valDepot || "all";
+        var d = valeurData(depotId);
+        var catalog = productCatalog();
+        var h = '<div class="page-head"><div><h2>Valeur du stock</h2></div></div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label>Dépôt' + depotSelectHTML("valDepotSel", depotId, true) + '</label></div>' +
+          '<div class="stat-chips"><span class="chip b">Valeur estimée : ' + fmt(d.total) + '</span>' +
+          (d.missing ? '<span class="chip a">Prix manquants : ' + fmt(d.missing) + ' produit(s) en stock</span>' : '<span class="chip">Tous les prix sont renseignés</span>') + '</div>' +
+          '<div class="msub" style="margin:8px 0 12px">Valeur = stock (réel si connu, sinon calculé) × prix unitaire saisi manuellement dans le catalogue. Aucun prix n\u2019est inventé.</div>';
+        if (d.rows.length){
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Dépôt</th><th class="num">Unités en stock</th><th class="num">Valeur estimée</th><th class="num">Produits sans prix</th></tr></thead><tbody>' +
+            d.rows.map(function(x){ return '<tr><td>' + esc(depotLabel(x.depot.nom)) + '</td><td class="num">' + fmt(x.units) + '</td><td class="num">' + fmt(x.value) + '</td><td class="num">' + fmt(x.missing) + '</td></tr>'; }).join("") +
+            '<tr><td><strong>Total</strong></td><td></td><td class="num"><strong>' + fmt(d.total) + '</strong></td><td class="num">' + fmt(d.missing) + '</td></tr>' +
+            '</tbody></table></div>';
+        }
+        h += '<h3 style="margin-top:16px">Prix unitaires du catalogue</h3>';
+        if (!catalog.length) h += '<div class="empty"><strong>Aucun produit connu</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Prix unitaire</th></tr></thead><tbody>' +
+            catalog.map(function(p){
+              var prix = prodRefVal(p.key, "prix");
+              return '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.designation) + '</td>' +
+                '<td class="num"><input type="number" min="0" step="any" value="' + (prix != null ? esc(String(prix)) : "") + '" placeholder="—" data-prix-ck="' + esc(p.key) + '" style="width:130px" aria-label="Prix unitaire de ' + esc(p.code) + '"></td></tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("valDepotSel").addEventListener("change", function(){ ui.valDepot = this.value; render(); });
+        $("main").querySelectorAll("[data-prix-ck]").forEach(function(inp){
+          inp.addEventListener("change", function(){
+            var ck = this.getAttribute("data-prix-ck");
+            var v = parseRefInput(this.value);
+            if (v === undefined){ toast("Prix invalide : nombre supérieur ou égal à 0, ou vide."); render(); return; }
+            var info = productInfo(ck);
+            if (setProdRef(ck, "prix", v, info.code, info.designation)) render();
+          });
+        });
+      }
+
+      /* ---------- 30 · Produits sans vente ---------- */
+      function sansVenteData(ym, depotId){
+        var moved = {}, sold = {};
+        function reg(map, r, qty){
+          var ck = ficheCodeKey(r.code || "");
+          if (!ck) return;
+          if (!map[ck]) map[ck] = { code: String(r.code || ""), designation: String(r.designation || ""), qty: 0, last: "" };
+          map[ck].qty += qty;
+          if (!map[ck].designation && r.designation) map[ck].designation = String(r.designation);
+          if (r.date && r.date > map[ck].last) map[ck].last = r.date;
+        }
+        ["production", "transfert"].forEach(function(s){
+          scopeRowsYm(s, ym).forEach(function(r){
+            if (depotId !== "all"){
+              var d = depotById(depotId);
+              if (!d || !rowConcernsDepot(s, r, d)) return;
+            }
+            reg(moved, r, num(r[FIELD_DEFS[s].qtyKey]));
+          });
+        });
+        scopeRowsYm("vente", ym).forEach(function(r){
+          var q = num(r.qteLivrer);
+          if (!(q > 0)) return;
+          if (depotId !== "all"){
+            var d = depotById(depotId);
+            if (!d || !sameDepotName(r.depot, d.nom)) return;
+          }
+          reg(sold, r, q);
+        });
+        var out = [];
+        Object.keys(moved).forEach(function(ck){
+          if (sold[ck] && sold[ck].qty > 0) return;
+          var stock = 0;
+          if (depotId === "all") stock = productStockAll(ck).total;
+          else {
+            var d = depotById(depotId);
+            if (d) ficheData(d).forEach(function(p){ if (p.key === ck) stock = stockBaseOf(p); });
+          }
+          out.push({ key: ck, code: moved[ck].code, designation: moved[ck].designation,
+                     movedQty: moved[ck].qty, last: moved[ck].last, stock: stock });
+        });
+        out.sort(function(a, b){ return b.stock - a.stock; });
+        return out;
+      }
+      function renderSansVente(){
+        var depotId = ui.svDepot || "all";
+        var list = sansVenteData(ui.month, depotId);
+        var h = '<div class="page-head"><div><h2>Produits sans vente</h2></div></div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' + anaMonthSelectsHTML("sv") +
+          '<label>Dépôt' + depotSelectHTML("svDepotSel", depotId, true) + '</label></div>' +
+          '<div class="stat-chips"><span class="chip b">' + esc(monthLabelFR(ui.month)) + ' — produits en mouvement sans vente : ' + fmt(list.length) + '</span></div>';
+        if (!list.length) h += '<div class="empty"><strong>Aucun produit sans vente ce mois-ci</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Quantité en mouvement (production + transfert)</th><th class="num">Stock</th><th>Dernier mouvement du mois</th></tr></thead><tbody>' +
+            list.map(function(x){
+              return '<tr><td>' + esc(x.code) + '</td><td>' + esc(x.designation) + '</td><td class="num">' + fmt(x.movedQty) + '</td><td class="num">' + fmt(x.stock) + '</td><td>' + (x.last ? fmtDateFr(x.last) : "—") + '</td></tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        bindAnaMonthSelects("sv");
+        $("svDepotSel").addEventListener("change", function(){ ui.svDepot = this.value; render(); });
+      }
+
+
+      /* ---------- 36 · Assistant questions (règles locales, hors ligne) ---------- */
+      var ASSIST_EXAMPLES = [
+        "ventes dépôt 7 ce mois",
+        "production novembre",
+        "transferts entrants dépôt 9",
+        "transferts sortants dépôt 7 mois dernier",
+        "ventes aujourd'hui",
+        "stock GRF-D500FB",
+        "top produits ce mois",
+        "retours ce mois"
+      ];
+      function assistMonth(q){
+        var names = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+        for (var i = 0; i < names.length; i++){
+          if (q.indexOf(names[i]) !== -1){
+            var ym = /(\d{4})/.exec(q);
+            var year = ym ? ym[1] : String(new Date().getFullYear());
+            return year + "-" + pad(i + 1);
+          }
+        }
+        if (q.indexOf("mois dernier") !== -1 || q.indexOf("mois precedent") !== -1) return shiftMonth(monthISO(new Date()), -1);
+        return monthISO(new Date());
+      }
+      function assistDepot(q){
+        var m = /depot\s*(?:n[°o]?\s*)?([a-z0-9]+)/.exec(q);
+        if (!m) return null;
+        return ficheResolveDepot(m[1]) || depotByName(m[1]);
+      }
+      function assistMonthFigures(ym, depot){
+        var prodRows = DB.rows.journalier.production.filter(function(r){ return rowInMonth(r, ym); });
+        if (!prodRows.length) prodRows = DB.rows.mensuel.production.filter(function(r){ return rowInMonth(r, ym); });
+        if (depot) prodRows = prodRows.filter(function(r){ return r.depotId === depot.id; });
+        var production = prodRows.reduce(function(a, r){ return a + num(r.reception); }, 0);
+        var tr = monthRowsAll("transfert", ym), ve = monthRowsAll("vente", ym);
+        var entrants, sortants, ventes, rot;
+        if (depot){
+          var tt = strictDepotTotals(tr, ve, depot);
+          entrants = tt.entrants; sortants = tt.sortants; ventes = tt.ventes;
+          rot = tt.rotCamion["10T"] + tt.rotCamion["20T"] + tt.rotCamion[""];
+        } else {
+          entrants = sortants = tr.reduce(function(a, r){ return a + num(r.reception); }, 0);
+          ventes = ve.reduce(function(a, r){ return a + num(r.qteLivrer); }, 0);
+          var rc = rotationsByCamion(tr);
+          rot = rc["10T"] + rc["20T"] + rc[""];
+        }
+        return { production: production, entrants: entrants, sortants: sortants, ventes: ventes, rot: rot };
+      }
+      function assistantAnswer(raw){
+        var q = stripAcc(String(raw || "").toLowerCase()).replace(/\s+/g, " ").trim();
+        if (!q) return null;
+        var depot = assistDepot(q);
+        var depotLbl = depot ? depotLabel(depot.nom) : "Tous les dépôts";
+        /* stock <code> */
+        var mStock = /^stock\s+(.+)$/.exec(q);
+        if (mStock){
+          var token = mStock[1].replace(/\s+/g, "");
+          var found = null;
+          productCatalog().forEach(function(p){
+            if (ficheCodeKey(p.code) === ficheCodeKey(token) || stripAcc(p.code).replace(/[^a-z0-9]/g, "") === token.replace(/[^a-z0-9]/g, "")) found = p;
+          });
+          if (!found) return { title: "Produit introuvable", body: "Aucun produit ne correspond à « " + esc(mStock[1]) + " »." };
+          var st = productStockAll(found.key);
+          var detail = st.rows.map(function(x){ return esc(depotLabel(x.depot.nom)) + " : " + fmt(x.stock) + " (" + esc(x.baseLabel) + ")"; }).join(" • ");
+          return { title: "Stock " + found.code, value: fmt(st.total),
+                   body: esc(found.designation || "") + (detail ? "<br>" + detail : "<br>Absent des fiches de stock.") };
+        }
+        /* top produits */
+        if (q.indexOf("top") !== -1 && q.indexOf("produit") !== -1){
+          var ymT = assistMonth(q);
+          var abc = abcData(ymT);
+          if (!abc.rows.length) return { title: "Top produits — " + monthLabelFR(ymT), body: "Aucune sortie ce mois-ci." };
+          return { title: "Top produits — " + monthLabelFR(ymT),
+                   body: abc.rows.slice(0, 5).map(function(x, i){ return (i + 1) + ". " + esc(x.code) + " — " + fmt(x.qty) + " unités sorties"; }).join("<br>") };
+        }
+        /* retours */
+        if (q.indexOf("retour") !== -1 || q.indexOf("avoir") !== -1){
+          var ymR = assistMonth(q);
+          var rd = retoursData(ymR, depot ? depot.id : "all");
+          return { title: "Retours / Avoirs — " + monthLabelFR(ymR) + " • " + depotLbl, value: fmt(rd.total),
+                   body: fmt(rd.rows.length) + " ligne(s) de retour sur la période." };
+        }
+        /* aujourd'hui */
+        var isToday = q.indexOf("aujourd") !== -1;
+        var metric = null, label = "";
+        if (q.indexOf("production") !== -1){ metric = "production"; label = "Production"; }
+        else if (q.indexOf("transfert") !== -1 && q.indexOf("entrant") !== -1){ metric = "entrants"; label = "Transferts entrants"; }
+        else if (q.indexOf("transfert") !== -1 && q.indexOf("sortant") !== -1){ metric = "sortants"; label = "Transferts sortants"; }
+        else if (q.indexOf("transfert") !== -1){ metric = "sortants"; label = "Transferts sortants"; }
+        else if (q.indexOf("rotation") !== -1){ metric = "rot"; label = "Rotations"; }
+        else if (q.indexOf("vente") !== -1 || q.indexOf("expedition") !== -1){ metric = "ventes"; label = "Ventes"; }
+        if (!metric) return null;
+        if (isToday){
+          var iso = todayISO();
+          var prodJ = DB.rows.journalier.production.filter(function(r){ return r.date === iso && (!depot || r.depotId === depot.id); });
+          var trJ = DB.rows.journalier.transfert.filter(function(r){ return r.date === iso; });
+          var veJ = DB.rows.journalier.vente.filter(function(r){ return r.date === iso; });
+          var fig;
+          if (depot){
+            var tt2 = strictDepotTotals(trJ, veJ, depot);
+            fig = { production: prodJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
+                    entrants: tt2.entrants, sortants: tt2.sortants, ventes: tt2.ventes,
+                    rot: tt2.rotCamion["10T"] + tt2.rotCamion["20T"] + tt2.rotCamion[""] };
+          } else {
+            var rc2 = rotationsByCamion(trJ);
+            fig = { production: prodJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
+                    entrants: trJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
+                    sortants: trJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
+                    ventes: veJ.reduce(function(a, r){ return a + num(r.qteLivrer); }, 0),
+                    rot: rc2["10T"] + rc2["20T"] + rc2[""] };
+          }
+          return { title: label + " — aujourd'hui (" + fmtDateFr(iso) + ") • " + depotLbl, value: fmt(fig[metric]),
+                   body: "Lignes journalier du jour, attribution par les champs des lignes." };
+        }
+        var ym = assistMonth(q);
+        var f = assistMonthFigures(ym, depot);
+        return { title: label + " — " + monthLabelFR(ym) + " • " + depotLbl, value: fmt(f[metric]),
+                 body: "Cumul journalier du mois (à défaut mensuel importé, jamais additionnés), attribution par les champs des lignes." };
+      }
+      function renderAssistant(){
+        var h = '<div class="page-head"><div><h2>Assistant questions</h2></div></div>';
+        h += '<div class="panel"><form id="assistForm" class="filters" style="margin-bottom:12px">' +
+          '<label style="flex:1 1 340px;max-width:560px">Votre question<input type="search" id="assistInput" placeholder="ventes dépôt 7 ce mois" value="' + esc(ui.assistQ || "") + '"></label>' +
+          '<button type="submit" class="btn primary">Répondre</button></form>' +
+          '<div class="stat-chips">' + ASSIST_EXAMPLES.map(function(ex){
+            return '<button type="button" class="chip" data-assist-ex="' + esc(ex) + '" style="cursor:pointer">' + esc(ex) + '</button>';
+          }).join("") + '</div>' +
+          '<div id="assistAnswer" style="margin-top:14px">' + (ui.assistAnswerHTML || "") + '</div></div>';
+        $("main").innerHTML = h;
+        function ask(q){
+          ui.assistQ = q;
+          var ans = assistantAnswer(q);
+          if (!ans){
+            ui.assistAnswerHTML = '<div class="alert" style="cursor:default">' + WARN_SVG + '<span><b>Question non comprise.</b> Essayez par exemple : ' +
+              ASSIST_EXAMPLES.map(function(ex){ return "« " + esc(ex) + " »"; }).join(", ") + '.</span></div>';
+          } else {
+            ui.assistAnswerHTML = '<div class="panel" style="margin:0"><h3>' + esc(ans.title) + '</h3>' +
+              (ans.value != null ? '<div style="font-size:38px;font-weight:800;line-height:1.15">' + esc(ans.value) + '</div>' : '') +
+              '<div class="msub" style="margin-top:6px">' + ans.body + '</div></div>';
+          }
+          render();
+          var inp = $("assistInput"); if (inp) inp.focus();
+        }
+        $("assistForm").addEventListener("submit", function(e){ e.preventDefault(); ask($("assistInput").value); });
+        $("main").querySelectorAll("[data-assist-ex]").forEach(function(b){
+          b.addEventListener("click", function(){ ask(this.getAttribute("data-assist-ex")); });
+        });
+      }
+
+      /* ---------- 37 · Fiche dépôt ---------- */
+      function renderFicheDepot(){
+        if (!DB.depots.length){
+          $("main").innerHTML = '<div class="page-head"><div><h2>Fiche dépôt</h2></div></div><div class="panel"><div class="empty"><strong>Aucun dépôt</strong></div></div>';
+          return;
+        }
+        var depot = depotById(ui.ficheDepotSel) || depotById(ui.depotId) || DB.depots[0];
+        ui.ficheDepotSel = depot.id;
+        var ym = ui.month;
+        var tot = depotMonthTotals(depot, ym);
+        var products = ficheData(depot);
+        var stockTot = products.reduce(function(a, p){ return a + stockBaseOf(p); }, 0);
+        var neg = negativeStockList(depot.id);
+        var low = lowStockList(depot.id);
+        var rupt = ruptureList(depot.id);
+        /* Top produits vendus du mois (dépôt) */
+        var topMap = {};
+        scopeRowsYm("vente", ym).forEach(function(r){
+          var q = num(r.qteLivrer);
+          if (!(q > 0) || !sameDepotName(r.depot, depot.nom)) return;
+          var ck = ficheCodeKey(r.code || "");
+          if (!topMap[ck]) topMap[ck] = { code: r.code || "", designation: r.designation || "", qty: 0 };
+          topMap[ck].qty += q;
+        });
+        var top = Object.keys(topMap).map(function(k){ return topMap[k]; }).sort(function(a, b){ return b.qty - a.qty; }).slice(0, 8);
+        /* Dernier inventaire mensuel du dépôt : principaux écarts */
+        var inv = null;
+        (DB.inventaires || []).forEach(function(x){
+          if (x.type === "mensuel" && x.depotId === depot.id && (!inv || x.period > inv.period)) inv = x;
+        });
+        var ecarts = inv ? (inv.lines || []).filter(function(l){ return l.ecart != null && num(l.ecart) !== 0; })
+          .sort(function(a, b){ return Math.abs(num(b.ecart)) - Math.abs(num(a.ecart)); }).slice(0, 8) : [];
+        var h = '<div class="page-head"><div><h2>Fiche dépôt — ' + esc(depotLabel(depot.nom)) + '</h2></div></div>';
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label>Dépôt' + depotSelectHTML("ficheDepotPageSel", depot.id, false) + '</label>' + anaMonthSelectsHTML("fd") + '</div>' +
+          '<div class="kpis">' +
+          kpiCardPro(KPI_ICONS.truck, "#2f6fb2", "Production (" + monthLabelFR(ym) + ")", fmt(tot.rec), "", null, "") +
+          kpiCardPro(KPI_ICONS.down, "#0e9f6e", "Transferts entrants", fmt(tot.entrants), "", null, "") +
+          kpiCardPro(KPI_ICONS.up, "#0e7c86", "Transferts sortants", fmt(tot.sortants), "g", "") +
+          kpiCardPro(KPI_ICONS.cart, "#dd7f1f", "Ventes", fmt(tot.ventes), "", null, "") +
+          rotationsCardHTML(tot.rot, { "10T": tot.rot10, "20T": tot.rot20, "": tot.rot - tot.rot10 - tot.rot20 }, "", "") +
+          '</div>' +
+          '<div class="stat-chips"><span class="chip b">Stock total (base réelle ou calculée) : ' + fmt(stockTot) + ' unité(s) • ' + fmt(products.length) + ' produit(s)</span>' +
+          '<span class="chip' + (low.length ? " a" : "") + '">Sous le seuil : ' + fmt(low.length) + '</span>' +
+          '<span class="chip' + (rupt.length ? " a" : "") + '">Rupture &lt; 3 jours : ' + fmt(rupt.length) + '</span>' +
+          '<span class="chip' + (neg.length ? " a" : "") + '">Stock négatif : ' + fmt(neg.length) + '</span></div>';
+        h += '<h3 style="margin-top:16px">Top produits vendus — ' + esc(monthLabelFR(ym)) + '</h3>';
+        if (!top.length) h += '<div class="empty"><strong>Aucune vente ce mois-ci pour ce dépôt</strong></div>';
+        else h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Quantité vendue</th></tr></thead><tbody>' +
+          top.map(function(x){ return '<tr><td>' + esc(x.code) + '</td><td>' + esc(x.designation) + '</td><td class="num">' + fmt(x.qty) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+        h += '<h3 style="margin-top:16px">Principaux écarts d\u2019inventaire' + (inv ? " — " + esc(monthLabelFR(inv.period)) : "") + '</h3>';
+        if (!inv) h += '<div class="empty"><strong>Aucun inventaire mensuel pour ce dépôt</strong></div>';
+        else if (!ecarts.length) h += '<div class="empty"><strong>Aucun écart sur le dernier inventaire</strong></div>';
+        else h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Référence</th><th>Désignation</th><th class="num">CEGID</th><th class="num">REEL</th><th class="num">Écart</th></tr></thead><tbody>' +
+          ecarts.map(function(l){ return '<tr><td>' + esc(l.ref) + '</td><td>' + esc(l.designation) + '</td><td class="num">' + (l.cegid == null ? "—" : fmt(l.cegid)) + '</td><td class="num">' + (l.reel == null ? "—" : fmt(l.reel)) + '</td><td class="num">' + fmtSigned(num(l.ecart)) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+        if (neg.length){
+          h += '<h3 style="margin-top:16px">Stocks négatifs (erreur de données probable)</h3><div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Stock calculé</th></tr></thead><tbody>' +
+            neg.map(function(x){ return '<tr><td>' + esc(x.prod.code) + '</td><td>' + esc(x.prod.designation) + '</td><td class="num">' + fmt(x.prod.current) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("ficheDepotPageSel").addEventListener("change", function(){ ui.ficheDepotSel = this.value; render(); });
+        bindAnaMonthSelects("fd");
+      }
+
+
       function render(){
         /* Un re-rendu détruit une éventuelle surcouche « plein écran » de
            disque (elle vit dans le contenu re-rendu) : ne jamais laisser le
@@ -13244,6 +14457,16 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         else if (ui.view === "ana-reequilibrage") renderAnaReequilibrage();
         else if (ui.view === "calendrier") renderCalendrier();
         else if (ui.view === "historique") renderHistory();
+        else if (ui.view === "produit") renderProduit();
+        else if (ui.view === "fiche-depot") renderFicheDepot();
+        else if (ui.view === "ana-retours") renderRetours();
+        else if (ui.view === "ana-fifo") renderFifo();
+        else if (ui.view === "ana-sansvente") renderSansVente();
+        else if (ui.view === "ana-valeur") renderValeur();
+        else if (ui.view === "ana-espace") renderEspace();
+        else if (ui.view === "etiquettes-emplacements") renderEtiquettesEmplacements();
+        else if (ui.view === "calcul-camion") renderCalculCamion();
+        else if (ui.view === "assistant") renderAssistant();
         else if (ui.view === "parametres") renderParametres();
       }
       $("depotSelect").addEventListener("change", function(){ ui.depotId = this.value; render(); });
@@ -13283,6 +14506,9 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         if (tbWatch) new ResizeObserver(function(){ syncTopbarH(); }).observe(tbWatch);
       }
       $("menuBtn").addEventListener("click", function(){ toggleMobileNav(); });
+      document.addEventListener("keydown", function(e){
+        if (e.key === "Escape"){ var rb = document.getElementById("reunionBox"); if (rb && rb.classList.contains("open")) closeReunion(); }
+      });
       $("sideBackdrop").addEventListener("click", function(){ closeMobileNav(); });
       /* Amorçage des référentiels depuis les lignes déjà présentes (imports antérieurs) */
       (function(){ var refCount = function(){ return DB.refs.chauffeurs.length + DB.refs.produits.length + DB.refs.familles.length + DB.refs.depotNames.length; }; var before = refCount(); dedupeDepotNames(); memorizeAllRefs(); if (refCount() !== before) save(); })();
@@ -13296,6 +14522,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         if (DB.pinHash && hashPin(code) === DB.pinHash){
           $("lockScreen").classList.remove("open");
           toast("Application déverrouillée.");
+          setTimeout(maybeNotifyUpdateAtStartup, 800);
         } else {
           toast("Code PIN incorrect.");
           $("lockPin").value = "";
@@ -13316,6 +14543,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
            version distante plus récente. Tout échec reste discret et sans perte :
            l'application locale continue normalement (fonctionnement hors-ligne). */
         setTimeout(function(){ if (syncActive()) syncPullNow(false, true); }, 1200);
+        setTimeout(maybeNotifyUpdateAtStartup, 1500);
       } else {
         showActivation();
       }
