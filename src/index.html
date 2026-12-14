@@ -16329,14 +16329,32 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var pngBtn = $("planPngBtn");
         if (pngBtn) pngBtn.addEventListener("click", function(){
           if (!planUI.three){ toast("Vue 3D pas encore prête."); return; }
-          planUI.three.renderer.render(planUI.three.scene, planUI.three.camera);
+          try {
+            planUI.three.renderer.render(planUI.three.scene, planUI.three.camera);
+          } catch (err){ toast("Image 3D impossible : " + err.message); return; }
           planUI.three.renderer.domElement.toBlob(function(blob){
             if (!blob){ toast("Image 3D impossible."); return; }
-            var a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = "Plan depot " + depot.nom + " 3D.png";
-            a.click();
-            setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+            /* Aperçu visible : le téléchargement direct par lien peut être
+               bloqué en silence dans LOGISTOCK (WebView2), donc on montre
+               l'image et on laisse enregistrer depuis la fenêtre. */
+            var url = URL.createObjectURL(blob);
+            var nom = "Plan depot " + depot.nom + " 3D.png";
+            openModal('<h3>Image 3D du plan</h3>' +
+              '<div class="msub">Aperçu de l\'image PNG. Cliquez « Télécharger le PNG » pour l\'enregistrer' +
+              ' (si rien ne se télécharge, clic droit sur l\'image → Enregistrer l\'image sous).</div>' +
+              '<img src="' + url + '" alt="Plan 3D" style="width:100%;border:1px solid var(--line);border-radius:8px">' +
+              '<div class="modal-actions"><button class="btn ghost" id="planPngClose">Fermer</button>' +
+              '<button class="btn" id="planPngDl">Télécharger le PNG</button></div>', true);
+            $("planPngClose").addEventListener("click", function(){ closeModal(); URL.revokeObjectURL(url); });
+            $("planPngDl").addEventListener("click", function(){
+              var a = document.createElement("a");
+              a.href = url;
+              a.download = nom;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              toast("Image PNG téléchargée : " + nom);
+            });
           }, "image/png");
         });
         document.querySelectorAll("[data-plan-floor]").forEach(function(b){
