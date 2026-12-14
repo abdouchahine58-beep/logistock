@@ -1843,6 +1843,28 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
       var SECTIONS = ["production","transfert","vente"];
       var PERIODS = ["journalier","mensuel"];
       var PERIOD_LABEL = { journalier: "Journalier", mensuel: "Mensuel" };
+      /* Règle de San (2026-12-14) : dans le rapport journalier, le
+         N° Bon de chargement EST le même numéro que le N° Bon de sortie ;
+         à l'import, le bon de sortie est absent, donc on copie le numéro
+         du bon de chargement. Copie UNIQUEMENT si le bon de sortie est
+         vide et le bon de chargement présent : deux numéros différents
+         présents sont conservés tels quels, et on ne copie jamais en
+         sens inverse. Appliquée à tous les chemins d'import/conversion
+         et en rattrapage sur les lignes déjà stockées (dataFromObject). */
+      var _bonSortieBackfilled = false;
+      function fixVenteBonSortie(r){
+        if (!r || typeof r !== "object") return false;
+        if (String(r.bonSortie == null ? "" : r.bonSortie).trim() === "" && String(r.bonChargement == null ? "" : r.bonChargement).trim() !== ""){
+          r.bonSortie = r.bonChargement;
+          return true;
+        }
+        return false;
+      }
+      function fixVenteBonSortieRows(rows){
+        var n = 0;
+        (rows || []).forEach(function(r){ if (fixVenteBonSortie(r)) n++; });
+        return n;
+      }
 
       /* ================= Modes d'interface =================
          Registre de TOUS les éléments de la barre latérale : entrées de
@@ -2305,6 +2327,10 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         PERIODS.forEach(function(p){ SECTIONS.forEach(function(s){
           if (d.rows && d.rows[p] && Array.isArray(d.rows[p][s])) base.rows[p][s] = d.rows[p][s];
         });});
+        /* Rattrapage bon de sortie (règle ci-dessus) sur les lignes déjà
+           stockées : couvre chargement local, restauration de sauvegarde
+           et pull de synchronisation, qui passent tous par ici. */
+        PERIODS.forEach(function(p){ if (fixVenteBonSortieRows(base.rows[p].vente)) _bonSortieBackfilled = true; });
         return base;
       }
       function load(){
@@ -2315,7 +2341,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         } catch(e){ return emptyData(); }
       }
       var DB = load();
-      if (_modesHealed){ _modesHealed = false; saveLocal(); } // état verrouillé réparé : persisté immédiatement
+      if (_modesHealed || _bonSortieBackfilled){ _modesHealed = false; _bonSortieBackfilled = false; saveLocal(); } // état réparé/rattrapé : persisté immédiatement
       var _syncApplying = false; // vrai pendant l'application d'un pull : pas de re-push en boucle
       function saveLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){ toast("Enregistrement local impossible (stockage du navigateur plein ou bloqué)."); } }
       function save(){
@@ -2366,6 +2392,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         var entry = DB.undoStack.pop();
         var data = entry.data || {};
         UNDO_DATA_KEYS.forEach(function(k){ if (data[k] != null) DB[k] = JSON.parse(JSON.stringify(data[k])); });
+        if (DB.rows) PERIODS.forEach(function(p){ if (DB.rows[p]) fixVenteBonSortieRows(DB.rows[p].vente); });
         if (ui.depotId !== "all" && !depotById(ui.depotId)) ui.depotId = "all";
         ui.repSel = {}; ui.invSel = {}; ui.purgeSel = {};
         save(); render();
@@ -4798,6 +4825,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         SECTIONS.forEach(function(sec){
           found[sec] = fromDedicated[sec].length ? fromDedicated[sec] : fromCombined[sec];
         });
+        fixVenteBonSortieRows(found.vente);
         found._issues = allIssues;
         return found;
       }
@@ -4815,7 +4843,8 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
          Qté Livrer (vente), Code Dépot→Dépôt (vente) et rattachement de la ligne,
          Document→N° Bon ou N° Bon de chargement (vente), Jour Mvt→Date.
          TOUS les autres champs GDS restent VIDES (kit, Emetteur, Récepteur,
-         chauffeur, type de camion, rotations, N° Bon de sortie, OBS…) :
+         chauffeur, type de camion, rotations, OBS…) — sauf le N° Bon de
+         sortie (vente), copié du N° Bon de chargement (même numéro) :
          l'utilisateur les complète manuellement avant l'export. */
       function parseSourceWorkbook(wb){
         var SRC_KEYS = { "code art": "code", "libelle 01": "des1", "quantite": "qty", "code depot": "depotCode", "document": "bon", "jour mvt": "date" };
@@ -4870,7 +4899,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
             var base = { operation: sec === "production" ? "Production" : (sec === "transfert" ? "Transfert" : "Vente"), mois: mois, date: date, code: raw.code || "", designation: des, _code: raw.depotCode || "" };
             if (sec === "production") found[sec].push(Object.assign(base, { kit: "", reception: num(raw.qty), resteKit: "", bon: raw.bon || "", unite: "", famille: "", obs: "" }));
             else if (sec === "transfert") found[sec].push(Object.assign(base, { reception: num(raw.qty), bon: raw.bon || "", emetteur: "", recepteur: "", chauffeur: "", camion: "", camionNom: "", rotations: "", obs: "" }));
-            else found[sec].push(Object.assign(base, { qteLivrer: num(raw.qty), bonChargement: raw.bon || "", bonSortie: "", depot: "", chauffeur: "", rotations: "", obs: "" }));
+            else found[sec].push(Object.assign(base, { qteLivrer: num(raw.qty), bonChargement: raw.bon || "", bonSortie: raw.bon || "", depot: "", chauffeur: "", rotations: "", obs: "" }));
           }
         });
         return { rows: found, recognized: recognized, sheetsMissing: sheetsMissing, issues: issues };
@@ -5005,7 +5034,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         if (r.closed) h += '<div class="warn-box" style="margin-top:12px"><strong>' + r.closed + ' ligne(s) dans un mois clôturé ignorée(s)</strong>.</div>';
         if (r.noDepot) h += '<div class="warn-box" style="margin-top:12px"><strong>' + r.noDepot + ' ligne(s) sans « Code Dépot » ignorée(s)</strong> — aucun dépôt n\'a été deviné pour elles.</div>';
         if (r.compil && r.compil.length) h += '<ul style="margin:12px 0 4px;padding-left:20px;line-height:1.6">' + r.compil.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ul>';
-        h += '<div class="empty" style="padding:14px;margin-top:12px"><strong>Champs à compléter manuellement</strong>Ils ne font pas partie de la correspondance et sont restés vides : kit et Qté Reste KIT (production) ; dépôts émetteur et récepteur, chauffeur, type de camion et rotations (transfert) ; N° Bon de sortie, chauffeur et rotations (vente) ; OBS partout. Complétez-les dans les écrans des sections ou directement dans le fichier exporté.</div>';
+        h += '<div class="empty" style="padding:14px;margin-top:12px"><strong>Champs à compléter manuellement</strong>Ils ne font pas partie de la correspondance et sont restés vides : kit et Qté Reste KIT (production) ; dépôts émetteur et récepteur, chauffeur, type de camion et rotations (transfert) ; chauffeur et rotations (vente) ; OBS partout. Le N° Bon de sortie (vente) est copié du N° Bon de chargement, car c\'est le même numéro. Complétez-les dans les écrans des sections ou directement dans le fichier exporté.</div>';
         h += '<div style="margin-top:10px"><button class="btn small" id="btnClearConvert">Effacer ce message</button></div></div>';
         return h;
       }
@@ -5691,6 +5720,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           SECTIONS.forEach(function(s){
             dayRows[s].forEach(function(r){
               var c = JSON.parse(JSON.stringify(r));
+              if (s === "vente") fixVenteBonSortie(c);
               c.id = uid(); c.importId = impId; c.depotId = depotId; c.created_at = new Date().toISOString();
               DB.rows.journalier[s].push(c);
               counts[s]++; totals[s] += num(r[FIELD_DEFS[s].qtyKey]);
@@ -10463,6 +10493,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             secs.forEach(function(s){ out[s] = stacked[s] || []; });
           }
         });
+        fixVenteBonSortieRows(out.vente);
         out._issues = issues; out._flexName = mapping.name; out._flexId = mapping.id;
         return out;
       }
