@@ -1067,6 +1067,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
          données des dépôts en colonnes de 6 lignes, séparées par un trait
          vertical. Aucun panneau latéral, aucun vide sous les colonnes. */
       .ana-stack{display:flex;flex-direction:column;gap:18px}
+      .ana-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:6px;scrollbar-width:thin}
+      .ana-tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:650;cursor:pointer;min-height:42px;white-space:nowrap}
+      .ana-tab:hover{border-color:var(--green)}
+      .ana-tab.on{background:var(--green);border-color:var(--green);color:#fff}
+      .chart-preset-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+      .chart-preset-prev{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;min-height:96px}
+      .chart-preset-prev>span{display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .chart-preset-prev svg{width:100%;height:auto;max-height:96px;pointer-events:none}
       /* Département GDS : grille Évolution + Top produits, 4 cartes KPI */
       .dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
       @media (max-width:900px){ .dept-grid{grid-template-columns:1fr} }
@@ -1578,6 +1586,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       .plan-el.sel .plan-el-box{stroke:#10283d;stroke-width:.45}
       .plan-el.found .plan-el-box{stroke:#00a651;stroke-width:.7}
       .plan-handle{fill:#fff;stroke:#10283d;stroke-width:.18;cursor:nwse-resize}
+.plan-vertex{fill:#fff;stroke:#10283d;stroke-width:.22;cursor:move}
+.plan-vertex.sel{fill:#00a651;stroke:#fff}
+.plan-edge-mid{fill:#00a651;stroke:#fff;stroke-width:.15;cursor:copy;opacity:.85}
+.plan-vertex-hit{fill:transparent;stroke:none;cursor:move}
+.plan-draw{margin-top:12px;border-top:1px solid var(--line,#d7e0e8);padding-top:10px}
+.plan-draw>span{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
+.plan-draw .plan-info{margin:8px 0 0;font-size:13px}
+.plan-draw-preview{pointer-events:none}
+html[data-theme="dark"] .plan-el.sel .plan-el-box{stroke:#e7eff6}
+html[data-theme="dark"] .plan-vertex{fill:#16222e;stroke:#e7eff6}
+html[data-theme="dark"] .plan-vertex.sel{fill:#00a651;stroke:#fff}
+html[data-theme="dark"] .plan-handle{fill:#16222e;stroke:#e7eff6}
       .plan-3d-wrap{background:linear-gradient(180deg,#dfeaf2,#f4f8fb);border:1px solid var(--line,#d7e0e8);border-radius:14px;overflow:hidden;position:relative}
       html[data-theme="dark"] .plan-3d-wrap{background:linear-gradient(180deg,#16222e,#1d2c3a)}
       .plan-3d-wrap canvas{display:block;width:100%;touch-action:none}
@@ -1693,21 +1713,6 @@ html[data-theme="dark"] .qr-summary{color:var(--green)}
 <style>
 /* ===== Additions 2026-12-13 ===== */
 .empl-cell{font-weight:800;text-align:center;padding:4mm;word-break:break-word}
-.reunion{position:fixed;inset:0;z-index:350;background:var(--bg,#f4f7f5);display:none;flex-direction:column;padding:26px;overflow:auto}
-.reunion.open{display:flex}
-.reunion-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
-.reunion-title{font-size:40px;font-weight:800;line-height:1.05}
-.reunion-sub{color:var(--muted);font-size:18px;margin-top:4px}
-.reunion-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:22px}
-.reunion-kpi{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:20px}
-.rk-l{font-size:16px;font-weight:600;color:var(--muted)}
-.rk-v{font-size:56px;font-weight:800;line-height:1.1}
-.rk-sub{font-size:16px;font-weight:600;color:var(--green-d)}
-.reunion-chart{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:20px}
-.update-banner{position:fixed;right:18px;bottom:18px;z-index:340;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;max-width:min(420px,calc(100vw - 36px))}
-.update-banner .ub-t{font-weight:700;margin-bottom:10px}
-.update-banner .ub-a{display:flex;gap:8px;justify-content:flex-end}
-@media (max-width:700px){.reunion{padding:16px}.reunion-title{font-size:30px}.rk-v{font-size:42px}}
 </style>
 </head>
   <body>
@@ -1898,22 +1903,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         ]},
         { key: "fiche-stock", label: "Fiche de stock" },
         { key: "produit", label: "Fiche produit" },
-        { key: "analyses", label: "Analyses", children: [
-          { key: "ana-production", label: "Production par dépôt" },
-          { key: "ana-transfert", label: "Transfert par dépôt" },
-          { key: "ana-vente", label: "Vente par dépôt" },
-          { key: "ana-expedition", label: "Expedition global" },
-          { key: "ana-departement", label: "Département GDS" },
-          { key: "ana-dormant", label: "Stock dormant" },
-          { key: "ana-abc", label: "Analyse ABC" },
-          { key: "ana-couverture", label: "Couverture de stock" },
-          { key: "ana-reequilibrage", label: "Rééquilibrage entre dépôts" },
-          { key: "ana-retours", label: "Retours / Avoirs" },
-          { key: "ana-fifo", label: "Ancienneté du stock (FIFO)" },
-          { key: "ana-sansvente", label: "Produits sans vente" },
-          { key: "ana-valeur", label: "Valeur du stock" },
-          { key: "ana-espace", label: "Espace de stockage" }
-        ]},
+        { key: "analyses", label: "Analyses" },
         { key: "depots", label: "Dépôts" },
         { key: "fiche-depot", label: "Fiche dépôt" },
         { key: "plan-depot", label: "Plan du dépôt" },
@@ -1928,7 +1918,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           { key: "etiquettes-qr", label: "Étiquettes QR" },
           { key: "etiquettes-emplacements", label: "Étiquettes d'emplacement" },
           { key: "calcul-camion", label: "Calcul de chargement" },
-          { key: "assistant", label: "Assistant questions" }
+          { key: "references-produits", label: "Références produits" }
         ]},
         { key: "parametres", label: "Paramètres" }
       ];
@@ -1959,7 +1949,19 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         list.forEach(function(m){
           if (!m || typeof m !== "object") return;
           var vis = visAllTrue();
-          if (m.vis && typeof m.vis === "object") navAllKeys().forEach(function(k){ if (typeof m.vis[k] === "boolean") vis[k] = m.vis[k]; });
+          if (m.vis && typeof m.vis === "object"){
+            navAllKeys().forEach(function(k){ if (typeof m.vis[k] === "boolean") vis[k] = m.vis[k]; });
+            /* Migration Analyses en onglets : les anciennes sous-clés
+               ana-* ne pilotent plus la visibilité. Sans clé « analyses »
+               explicite, l'écran reste visible sauf si TOUTES les
+               anciennes sous-entrées étaient masquées. Les clés des
+               écrans supprimés (assistant…) sont simplement ignorées. */
+            if (typeof m.vis.analyses !== "boolean"){
+              var oldAna = ["ana-production","ana-transfert","ana-vente","ana-expedition","ana-departement","ana-dormant","ana-abc","ana-couverture","ana-reequilibrage","ana-retours","ana-fifo","ana-sansvente","ana-valeur","ana-espace"];
+              var anyOld = oldAna.some(function(k){ return typeof m.vis[k] === "boolean"; });
+              if (anyOld && oldAna.every(function(k){ return m.vis[k] === false; })) vis.analyses = false;
+            }
+          }
           out.push({
             id: typeof m.id === "string" && m.id ? m.id : uid(),
             name: typeof m.name === "string" && m.name.trim() ? m.name : "Mode",
@@ -2031,7 +2033,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           role: "admin",        // admin | saisie | lecture
           accessCode: "",       // code d'accès local optionnel (pour repasser Administrateur)
           theme: "light",       // light | dark (mode nuit)
-          chartStyle: { cols: 1, disc: 5, colsLoc: {}, discLoc: {} },  // Paramètres > Style des graphiques : designs (1..10) global + par emplacement (colsLoc : analyses | deptVentes | deptEvolution ; discLoc : analyses | deptRepartition) — un emplacement sans design propre hérite du global
+          chartStyle: { preset: 1, cols: 1, disc: 5 },  // Paramètres > Style des graphiques : UN choix global parmi 3 styles (1 Classique = colonnes 1 + disque 5, défaut historique)
           dashStyle: "actuel",     // Paramètres > Style du tableau de bord : identifiant du style actif (actuel | synthese | tuiles | compacte | minimal | colonnes | anneaux | sombre | bandeau | colorees | bento) — persisté et synchronisé comme le reste de l'état
           lastAutoSave: "",     // horodatage ISO de la dernière sauvegarde automatique
           selfCheck: { at: "", problems: [] },  // auto-vérification à l’ouverture : dernier contrôle et problèmes signalés (jamais de correction automatique)
@@ -2059,23 +2061,47 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           localUpdatedAt: typeof s.localUpdatedAt === "string" ? s.localUpdatedAt : ""
         };
       }
+      var CHART_PRESETS = [
+        { id: 1, name: "Classique", cols: 1, disc: 5, desc: "Colonnes actuelles + camembert moderne (défaut historique)" },
+        { id: 2, name: "Moderne", cols: 2, disc: 1, desc: "Colonnes dégradées arrondies + anneau fin" },
+        { id: 3, name: "Horizontal", cols: 5, disc: 4, desc: "Barres horizontales + barres radiales" }
+      ];
+      function chartPresetById(id){
+        for (var i = 0; i < CHART_PRESETS.length; i++) if (CHART_PRESETS[i].id === id) return CHART_PRESETS[i];
+        return CHART_PRESETS[0];
+      }
       function normalizeChartStyle(cs){
-        var d = { cols: 1, disc: 5, colsLoc: {}, discLoc: {} };
-        if (!cs || typeof cs !== "object") return d;
-        var c = parseInt(cs.cols, 10), p = parseInt(cs.disc, 10);
-        if (c >= 1 && c <= 10) d.cols = c;
-        if (p >= 1 && p <= 10) d.disc = p;
-        /* Migration douce : sans colsLoc/discLoc, le style global actuel
-           vaut pour TOUS les emplacements (ancien comportement). */
-        ["analyses", "deptVentes", "deptEvolution"].forEach(function(k){
-          var v = cs.colsLoc ? parseInt(cs.colsLoc[k], 10) : NaN;
-          if (v >= 1 && v <= 10) d.colsLoc[k] = v;
+        if (!cs || typeof cs !== "object") return { preset: 1, cols: 1, disc: 5 };
+        var preset = parseInt(cs.preset, 10);
+        if (preset >= 1 && preset <= 3){
+          var p0 = chartPresetById(preset);
+          return { preset: p0.id, cols: p0.cols, disc: p0.disc };
+        }
+        /* Migration depuis l'ancien choix par emplacement : on prend le
+           design de colonnes et le design de disque les plus fréquents
+           parmi les emplacements effectifs (emplacement ou global), puis
+           le style global qui s'en approche le plus (égalité = Classique,
+           donc l'aspect par défaut colonnes 1 / disque 5 ne change pas). */
+        function eff(locObj, keys, globalVal, def){
+          return keys.map(function(k){
+            var v = locObj ? parseInt(locObj[k], 10) : NaN;
+            if (v >= 1 && v <= 10) return v;
+            return (globalVal >= 1 && globalVal <= 10) ? globalVal : def;
+          });
+        }
+        function mostCommon(vals){
+          var counts = {}, best = vals[0], bestN = 0;
+          vals.forEach(function(v){ counts[v] = (counts[v] || 0) + 1; if (counts[v] > bestN){ bestN = counts[v]; best = v; } });
+          return best;
+        }
+        var cols = mostCommon(eff(cs.colsLoc, ["analyses", "deptVentes", "deptEvolution"], parseInt(cs.cols, 10), 1));
+        var disc = mostCommon(eff(cs.discLoc, ["analyses", "deptRepartition"], parseInt(cs.disc, 10), 5));
+        var best = CHART_PRESETS[0], bestScore = -1;
+        CHART_PRESETS.forEach(function(pr){
+          var score = (pr.cols === cols ? 1 : 0) + (pr.disc === disc ? 1 : 0);
+          if (score > bestScore){ bestScore = score; best = pr; }
         });
-        ["analyses", "deptRepartition"].forEach(function(k){
-          var v = cs.discLoc ? parseInt(cs.discLoc[k], 10) : NaN;
-          if (v >= 1 && v <= 10) d.discLoc[k] = v;
-        });
-        return d;
+        return { preset: best.id, cols: best.cols, disc: best.disc };
       }
       /* ================= Styles du tableau de bord =================
          Registre des 11 dispositions sélectionnables dans Paramètres >
@@ -2115,6 +2141,13 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         "zone":         { label: "Zone", color: "#00a651", w: 24, d: 16 },
         "pile":         { label: "Pile de produits", color: "#e08a3c", w: 6, d: 4 }
       };
+      /* Types pouvant prendre une forme libre (polygone dessiné coin par
+         coin, ex. zone en L) : l'élément gagne alors points:[[x,y],…]
+         en mètres, relatifs à son centre (x,y), avant rotation.
+         x,y = centre de la boîte englobante, w,d = ses dimensions —
+         déplacement, duplication, rotation et recherche inchangés.
+         Sans points, l'élément reste le rectangle historique. */
+      var PLAN_POLY_TYPES = { zone: true, pile: true, rayonnage: true, cloison: true, allee: true };
       var PLAN_COLORS = ["#00a651", "#2f6fb2", "#e08a3c", "#7c5cff", "#cf4444", "#dd9a26", "#3d7ea6", "#5a6b7a", "#c94f7c", "#2a9d8f"];
       function planNum(v, def, min, max){
         var n = num(v);
@@ -2144,6 +2177,22 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         }
         if (e.type === "rayonnage") o.levels = Math.round(planNum(e.levels, 4, 1, 8));
         if (e.type === "pile" || e.type === "rayonnage") o.loc = typeof e.loc === "string" ? e.loc.slice(0, 12).toUpperCase() : "";
+        if (PLAN_POLY_TYPES[e.type] && Array.isArray(e.points)){
+          var pts = [];
+          e.points.slice(0, 60).forEach(function(p){
+            if (Array.isArray(p) && p.length >= 2 && isFinite(Number(p[0])) && isFinite(Number(p[1])))
+              pts.push([Math.round(planNum(p[0], 0, -500, 500) * 100) / 100,
+                        Math.round(planNum(p[1], 0, -500, 500) * 100) / 100]);
+          });
+          if (pts.length >= 3){
+            var a2 = 0;
+            for (var pi = 0; pi < pts.length; pi++){
+              var pj = pts[(pi + 1) % pts.length];
+              a2 += pts[pi][0] * pj[1] - pj[0] * pts[pi][1];
+            }
+            if (Math.abs(a2) / 2 > 0.01) o.points = pts;
+          }
+        }
         return o;
       }
       function normalizePlansDepot(obj){
@@ -2411,9 +2460,15 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
       /* ================= Thème (mode nuit) ================= */
       var MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M20.6 14.2A8.5 8.5 0 1 1 9.8 3.4a7 7 0 1 0 10.8 10.8z"/></svg>';
       var SUN_SVG = '<svg viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-16 1.2 2.8h-2.4L12 1zM12 20.2l1.2 2.8h-2.4L12 20.2zM1 11h2.8v2H1zM20.2 11H23v2h-2.8zM4 4.9l2.4-.9 1 1L5.9 6.5 4 4.9zM18 19l2.4-.9-1.5 1.5L18 19zm2-14.1-1.9 1.6L16.6 5l1-1L20 4.9zM6.4 17l1 1L5 18.9l1.9-1.6L6.4 17z" transform="scale(.92) translate(1 1)"/></svg>';
+      function isDarkTheme(){ return DB.theme === "dark"; }
+      /* Encre des pictogrammes dessinés : foncée sur fond clair,
+         claire sur fond nuit — sinon ils disparaissent en mode nuit. */
+      function productIconInk(){ return isDarkTheme() ? "#e7eff6" : "#132a3e"; }
       function applyTheme(){
         if (DB.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
         else document.documentElement.removeAttribute("data-theme");
+        /* les textures 3D des pictogrammes dépendent du thème */
+        if (typeof planIconTexCache !== "undefined") planIconTexCache = {};
         var tt = document.getElementById("themeToggle");
         if (tt) tt.innerHTML = DB.theme === "dark" ? SUN_SVG : MOON_SVG;
       }
@@ -2692,7 +2747,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         anaLocalDepot: { production: "all", transfert: "all", vente: "all", expedition: "all" }, // Analyses : sélecteur de dépôt LOCAL à chaque sous-vue ("all" ou id de dépôt ; pour Expedition : clé dépôt des données Expéditions)
         discZoom: {},                 // Analyses : niveau de zoom (%) de chaque disque, par section (vente | transfert | expeditions) — état d'interface seul, jamais sauvegardé, 100 par défaut
         openInventaire: false,        // accordéon latéral : groupe « Inventaire » (replié par défaut)
-        openAnalyses: false,          // accordéon latéral : groupe « Analyses » (replié par défaut)
+        anaTab: "ana-production",     // Analyses : onglet actif (écran unique à onglets)
         invYear: null,                // Inventaire mensuel : année affichée (AAAA)
         invSel: {},                   // Inventaire : sélection (rassemblement + suppression groupée), clé = id d'inventaire
         invReport: null,              // Inventaire : bilan du dernier import
@@ -2711,7 +2766,6 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         emplText: "", emplSize: "grand", emplRepeat: 1, // Étiquettes d'emplacement
         camionItems: [],                           // Calcul de chargement [{ck, qty}]
         fifoDepot: "all", svDepot: "all", valDepot: "all", // FIFO / Sans vente / Valeur
-        assistQ: "", assistAnswerHTML: "",         // Assistant questions
         prodSearch: {},                     // Recherche produit par liste (clé vue|en-têtes|index -> texte), état d'interface seul
         ficheDepotSel: null                 // Tableau de bord : filtre rapide de période relative (jour | 7jours | mois)
       };
@@ -2877,28 +2931,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         }
         if (modeVis("fiche-stock")) h += '<button class="nav-item' + (ui.view==="fiche-stock" ? " active" : "") + '" data-nav="fiche-stock">' + ICONS.clip + 'Fiche de stock</button>';
         if (modeVis("produit")) h += '<button class="nav-item' + (ui.view==="produit" ? " active" : "") + '" data-nav="produit">' + ICONS.box + 'Fiche produit</button>';
-        if (modeVis("analyses")){
-          var anaSub = "";
-          if (modeVis("ana-production")) anaSub += '<button class="nav-item' + (ui.view==="ana-production" ? " active" : "") + '" data-nav="ana-production">' + ICONS.box + 'Production par dépôt</button>';
-          if (modeVis("ana-transfert")) anaSub += '<button class="nav-item' + (ui.view==="ana-transfert" ? " active" : "") + '" data-nav="ana-transfert">' + ICONS.swap + 'Transfert par dépôt</button>';
-          if (modeVis("ana-vente")) anaSub += '<button class="nav-item' + (ui.view==="ana-vente" ? " active" : "") + '" data-nav="ana-vente">' + ICONS.cart + 'Vente par dépôt</button>';
-          if (modeVis("ana-expedition")) anaSub += '<button class="nav-item' + (ui.view==="ana-expedition" ? " active" : "") + '" data-nav="ana-expedition">' + ICONS.exp + 'Expedition global</button>';
-          if (modeVis("ana-departement")) anaSub += '<button class="nav-item' + (ui.view==="ana-departement" ? " active" : "") + '" data-nav="ana-departement">' + ICONS.stats + 'Département GDS</button>';
-          if (modeVis("ana-dormant")) anaSub += '<button class="nav-item' + (ui.view==="ana-dormant" ? " active" : "") + '" data-nav="ana-dormant">' + ICONS.cal + 'Stock dormant</button>';
-          if (modeVis("ana-abc")) anaSub += '<button class="nav-item' + (ui.view==="ana-abc" ? " active" : "") + '" data-nav="ana-abc">' + ICONS.stats + 'Analyse ABC</button>';
-          if (modeVis("ana-couverture")) anaSub += '<button class="nav-item' + (ui.view==="ana-couverture" ? " active" : "") + '" data-nav="ana-couverture">' + ICONS.calM + 'Couverture de stock</button>';
-          if (modeVis("ana-reequilibrage")) anaSub += '<button class="nav-item' + (ui.view==="ana-reequilibrage" ? " active" : "") + '" data-nav="ana-reequilibrage">' + ICONS.swap + 'Rééquilibrage entre dépôts</button>';
-          if (modeVis("ana-retours")) anaSub += '<button class="nav-item' + (ui.view==="ana-retours" ? " active" : "") + '" data-nav="ana-retours">' + ICONS.swap + 'Retours / Avoirs</button>';
-          if (modeVis("ana-fifo")) anaSub += '<button class="nav-item' + (ui.view==="ana-fifo" ? " active" : "") + '" data-nav="ana-fifo">' + ICONS.hist + 'Ancienneté du stock (FIFO)</button>';
-          if (modeVis("ana-sansvente")) anaSub += '<button class="nav-item' + (ui.view==="ana-sansvente" ? " active" : "") + '" data-nav="ana-sansvente">' + ICONS.cart + 'Produits sans vente</button>';
-          if (modeVis("ana-valeur")) anaSub += '<button class="nav-item' + (ui.view==="ana-valeur" ? " active" : "") + '" data-nav="ana-valeur">' + ICONS.stats + 'Valeur du stock</button>';
-          if (modeVis("ana-espace")) anaSub += '<button class="nav-item' + (ui.view==="ana-espace" ? " active" : "") + '" data-nav="ana-espace">' + ICONS.db + 'Espace de stockage</button>';
-          if (anaSub){
-            var anaOpen = !!ui.openAnalyses;
-            h += '<button type="button" class="nav-group-label' + (anaOpen ? " open" : "") + '" data-nav-group="analyses" aria-expanded="' + (anaOpen ? "true" : "false") + '">' + ICONS.stats + '<span class="nav-group-txt">Analyses</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6-1.4-1.4L13.2 12 8.6 7.4z"/></svg></button>';
-            h += '<div class="nav-sub' + (anaOpen ? "" : " collapsed") + '" data-nav-sub="analyses">' + anaSub + '</div>';
-          }
-        }
+        if (modeVis("analyses")) h += '<button class="nav-item' + (String(ui.view).indexOf("ana-") === 0 ? " active" : "") + '" data-nav="analyses">' + ICONS.stats + 'Analyses</button>';
         if (modeVis("depots")) h += '<button class="nav-item' + (ui.view==="depots" ? " active" : "") + '" data-nav="depots">' + ICONS.db + 'Dépôts</button>';
         if (modeVis("fiche-depot")) h += '<button class="nav-item' + (ui.view==="fiche-depot" ? " active" : "") + '" data-nav="fiche-depot">' + ICONS.depot + 'Fiche dépôt</button>';
         if (modeVis("plan-depot")) h += '<button class="nav-item' + (ui.view==="plan-depot" ? " active" : "") + '" data-nav="plan-depot">' + ICONS.stack + 'Plan du dépôt</button>';
@@ -2913,8 +2946,15 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           if (modeVis("controle-lignes")) outSub += '<button class="nav-item' + (ui.view==="controle-lignes" ? " active" : "") + '" data-nav="controle-lignes">' + ICONS.search + 'Contrôle des lignes</button>';
           if (modeVis("etiquettes-qr")) outSub += '<button class="nav-item' + (ui.view==="etiquettes-qr" ? " active" : "") + '" data-nav="etiquettes-qr">' + ICONS.qr + 'Étiquettes QR</button>';
           if (modeVis("etiquettes-emplacements")) outSub += '<button class="nav-item' + (ui.view==="etiquettes-emplacements" ? " active" : "") + '" data-nav="etiquettes-emplacements">' + ICONS.list + 'Étiquettes d\'emplacement</button>';
-          if (modeVis("calcul-camion")) outSub += '<button class="nav-item' + (ui.view==="calcul-camion" ? " active" : "") + '" data-nav="calcul-camion">' + ICONS.stack + 'Calcul de chargement</button>';
-          if (modeVis("assistant")) outSub += '<button class="nav-item' + (ui.view==="assistant" ? " active" : "") + '" data-nav="assistant">' + ICONS.search + 'Assistant questions</button>';
+          /* Références produits : point d'entrée unique tant qu'aucune
+             référence (prix/poids/volume) n'est saisie ; dès qu'une
+             donnée existe, Calcul de chargement apparaît ici et
+             Valeur/Espace deviennent des onglets Analyses. */
+          if (typeof hasProductRefs === "function" && hasProductRefs()){
+            if (modeVis("calcul-camion")) outSub += '<button class="nav-item' + (ui.view==="calcul-camion" ? " active" : "") + '" data-nav="calcul-camion">' + ICONS.stack + 'Calcul de chargement</button>';
+          } else if (modeVis("references-produits")){
+            outSub += '<button class="nav-item' + (ui.view==="references-produits" ? " active" : "") + '" data-nav="references-produits">' + ICONS.db + 'Références produits</button>';
+          }
           if (outSub){
             var outilsOpen = !!ui.openOutils;
             h += '<button type="button" class="nav-group-label' + (outilsOpen ? " open" : "") + '" data-nav-group="outils" aria-expanded="' + (outilsOpen ? "true" : "false") + '">' + ICONS.wrench + '<span class="nav-group-txt">Outils</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6-1.4-1.4L13.2 12 8.6 7.4z"/></svg></button>';
@@ -2930,7 +2970,8 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         if (v === "section") return (ui.period === "mensuel" ? "m-" : "j-") + ui.section;
         if (v === "rapports") return ui.period === "mensuel" ? "m-rapports" : "j-rapports";
         if (v === "expeditions") return "m-expeditions";
-        return v; // dashboard, inv-*, ana-*, fiche-stock, depots, import, compilation, calendrier, recherche, historique, stats, parametres : clés identiques
+        if (v.indexOf("ana-") === 0) return "analyses";
+        return v; // dashboard, inv-*, fiche-stock, depots, import, compilation, calendrier, recherche, historique, stats, parametres : clés identiques
       }
       function goToNavKey(key){
         if (key === "dashboard"){ ui.view = "dashboard"; return; }
@@ -2942,10 +2983,11 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           else { ui.view = "section"; ui.period = p; ui.section = rest; }
           return;
         }
+        if (key === "analyses"){ ui.view = ui.anaTab || "ana-production"; return; }
         ui.view = key;
+        if (key.indexOf("ana-") === 0) ui.anaTab = key;
         if (key.indexOf("inv-") === 0) ui.openInventaire = true;
-        if (key.indexOf("ana-") === 0) ui.openAnalyses = true;
-        if (key === "calendrier" || key === "historique" || key === "stats" || key === "controle-lignes" || key === "etiquettes-qr" || key === "etiquettes-emplacements" || key === "calcul-camion" || key === "assistant") ui.openOutils = true;
+        if (key === "calendrier" || key === "historique" || key === "stats" || key === "controle-lignes" || key === "etiquettes-qr" || key === "etiquettes-emplacements" || key === "calcul-camion" || key === "references-produits") ui.openOutils = true;
       }
       function firstVisibleNavKey(){
         var found = null;
@@ -2964,6 +3006,10 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
            affichés même si le mode actif masque l'entrée : c'est la porte de
            secours de la gestion des modes. */
         if (ui.view === "parametres" && ui.settingsForce) return;
+        if ((ui.view === "ana-valeur" || ui.view === "ana-espace" || ui.view === "calcul-camion") &&
+            typeof hasProductRefs === "function" && !hasProductRefs()){
+          ui.view = "references-produits"; ui.openOutils = true;
+        }
         if (modeVis(viewModeKey())) return;
         if (modeVis("dashboard")){ ui.view = "dashboard"; return; }
         var k = firstVisibleNavKey();
@@ -3020,7 +3066,6 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
             var p = this.getAttribute("data-nav-group");
             if (p === "outils"){ ui.openOutils = !ui.openOutils; renderNav(); return; }
             if (p === "inventaire"){ ui.openInventaire = !ui.openInventaire; renderNav(); return; }
-            if (p === "analyses"){ ui.openAnalyses = !ui.openAnalyses; renderNav(); return; }
             ui.openPeriod = (ui.openPeriod === p) ? null : p;
             renderNav();
           });
@@ -3034,9 +3079,9 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
             if (v === "section"){ ui.period = this.getAttribute("data-period"); ui.section = this.getAttribute("data-section"); ui.sectionQuery = ""; ui.openPeriod = ui.period; }
             if (v === "rapports"){ ui.period = this.getAttribute("data-period"); ui.openPeriod = ui.period; }
             if (v === "expeditions"){ ui.openPeriod = "mensuel"; }
-            if (v === "calendrier" || v === "historique" || v === "stats" || v === "controle-lignes" || v === "etiquettes-qr" || v === "etiquettes-emplacements" || v === "calcul-camion" || v === "assistant") ui.openOutils = true;
+            if (v === "analyses"){ ui.view = ui.anaTab || "ana-production"; }
+            if (v === "calendrier" || v === "historique" || v === "stats" || v === "controle-lignes" || v === "etiquettes-qr" || v === "etiquettes-emplacements" || v === "calcul-camion" || v === "references-produits") ui.openOutils = true;
             if (v === "inv-mensuel" || v === "inv-annuel" || v === "inv-ecart" || v === "inv-comparaison" || v === "inv-recurrents") ui.openInventaire = true;
-            if (v.indexOf("ana-") === 0) ui.openAnalyses = true;
             render(); closeMobileNav();
           });
         }
@@ -3532,7 +3577,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
                   '<text x="2" y="'+(y+4)+'" font-size="11" fill="#8aa0b4">'+fmt(max*f)+'</text>';
         });
         var dots = pts.map(function(p,i){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#0e9f6e" stroke="#fff" stroke-width="2"><title>'+fmt(vals[i])+'</title></circle>'; }).join("");
-        var labels = days.map(function(iso,i){ return '<text x="'+(PL+i*stepX)+'" y="'+(H-6)+'" font-size="11.5" fill="#68798a" text-anchor="middle">'+fmtDateShort(iso)+'</text>'; }).join("");
+        var labels = days.map(function(iso,i){ return '<text x="'+(PL+i*stepX)+'" y="'+(H-6)+'" font-size="11.5" fill="' + axisCol + '" text-anchor="middle">'+fmtDateShort(iso)+'</text>'; }).join("");
         return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Évolution quotidienne de la production">' + grid +
           '<polygon points="'+area+'" fill="rgba(14,159,110,.13)"/><polyline points="'+poly+'" fill="none" stroke="#0e9f6e" stroke-width="2.5"/>' + dots + labels + '</svg>';
       }
@@ -3583,7 +3628,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.4"/>';
         }
         var labels = "";
-        for (var d2 = 1; d2 <= dim; d2 += 5) labels += '<text x="' + X(d2 - 1) + '" y="' + (H - 8) + '" font-size="11" fill="#68798a" text-anchor="middle">' + d2 + '</text>';
+        for (var d2 = 1; d2 <= dim; d2 += 5) labels += '<text x="' + X(d2 - 1) + '" y="' + (H - 8) + '" font-size="11" fill="' + axisCol + '" text-anchor="middle">' + d2 + '</text>';
         var todayMark = "";
         if (ym === monthISO(new Date())){
           var td = (new Date()).getDate();
@@ -3738,7 +3783,6 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         h += '<div class="page-head"><div><h2 class="dash-title">Tableau de bord</h2></div>' +
           '<div class="head-actions"><button class="btn" id="btnDossier">' + ICONS.reports + 'Dossier mensuel</button>' +
           '<button class="btn" id="btnResumeJour">' + ICONS.note + 'Résumé du jour</button>' +
-          '<button class="btn" id="btnReunion">' + ICONS.screen + 'Mode réunion</button>' +
           '<button class="btn" id="btnBigScreen">' + ICONS.screen + 'Grand écran</button>' +
           '<button class="btn primary" id="btnRefresh">' + ICONS.ref + 'Actualiser</button></div></div>';
         var dp = ui.date.split("-");
@@ -4091,7 +4135,6 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         $("btnBigScreen").addEventListener("click", function(){ openBigScreen(); });
         $("btnDossier").addEventListener("click", function(){ openDossierModal(); });
         var brj = $("btnResumeJour"); if (brj) brj.addEventListener("click", function(){ copyResumeJour(); });
-        var bre = $("btnReunion"); if (bre) bre.addEventListener("click", function(){ openReunion(); });
         var fd = $("btnFirstDepot"); if (fd) fd.addEventListener("click", function(){ openDepotForm(null); });
         /* Alertes : clic sur un dépôt silencieux → filtre sur ce dépôt ;
            clic sur l'offre de fin de mois → téléchargement + marquage « traité » */
@@ -6796,10 +6839,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       function renderRecherche(){
         var h = '<div class="page-head"><div><h2>Recherche</h2></div></div>';
-        var voiceOK = voiceSearchSupported();
-        h += '<div class="filters"><label style="flex:1 1 320px;max-width:520px">Recherche<input type="search" id="gqInput" placeholder="Code, désignation, N° Bon, chauffeur, client..." value="' + esc(ui.gq) + '"></label>' +
-          '<button type="button" class="btn" id="btnVoiceSearch"' + (voiceOK ? '' : ' disabled title="Recherche vocale non disponible sur cet appareil ou ce navigateur"') + '>Recherche vocale</button>' +
-          (voiceOK ? '' : '<span class="msub">Recherche vocale non disponible sur cet appareil ou ce navigateur.</span>') + '</div>';
+        h += '<div class="filters"><label style="flex:1 1 320px;max-width:520px">Recherche<input type="search" id="gqInput" placeholder="Code, désignation, N° Bon, chauffeur, client..." value="' + esc(ui.gq) + '"></label></div>';
         h += '<div id="gqResults">' + rechercheResultsHTML() + '</div>';
         $("main").innerHTML = h;
         $("gqInput").addEventListener("input", function(){
@@ -6807,8 +6847,6 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           $("gqResults").innerHTML = rechercheResultsHTML();
           var s = $("gqInput"); s.focus(); s.setSelectionRange(pos, pos);
         });
-        var bvs = $("btnVoiceSearch");
-        if (bvs) bvs.addEventListener("click", function(){ startVoiceSearch(); });
         $("gqResults").addEventListener("click", function(e){
           var t = e.target;
           var tr = t && t.closest ? t.closest("[data-rqgo]") : null;
@@ -7005,7 +7043,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             out += '<rect x="' + x.toFixed(1) + '" y="' + (H - PB - bh).toFixed(1) + '" width="' + barW + '" height="' + bh.toFixed(1) + '" rx="2" fill="' + s[1] + '"><title>' + esc(monthLabelFR(k)) + ' — ' + s[2] + ' : ' + fmt(v) + '</title></rect>';
           });
           var p = k.split("-");
-          out += '<text x="' + gx + '" y="' + (H - 8) + '" font-size="11.5" fill="#68798a" text-anchor="middle">' + MOIS_FR[+p[1] - 1] + ' ' + p[0] + '</text>';
+          out += '<text x="' + gx + '" y="' + (H - 8) + '" font-size="11.5" fill="' + axisCol + '" text-anchor="middle">' + MOIS_FR[+p[1] - 1] + ' ' + p[0] + '</text>';
         });
         return out + '</svg>';
       }
@@ -7905,39 +7943,18 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var caption = '<div class="pie-caption"><div class="pie-total">Total : ' + fmt(total) + '</div>' + (centerSub ? '<div class="pie-total-sub">' + esc(centerSub) + '</div>' : '') + '</div>';
         return '<div class="pie-wrap"' + (discKey ? ' style="--disc-z:' + (discZoomOf(discKey) / 100) + '"' : '') + '><div class="pie-title">Répartition des dépôts</div><div class="pie-band">' + (discKey ? discStageOpenHTML(discKey) : '') + '<div class="pie-ring pie-side">' + svg + caption + '</div>' + (discKey ? '</div>' : '') + '<div class="pie-grid">' + grid + '</div></div><div class="pie-tip" hidden></div></div>';
       }
-      /* ===== Style des graphiques (Paramètres) : les 10 designs de colonnes
-         et les 10 designs de disque présentés à l'utilisateur. Le choix vit
-         dans DB.chartStyle {cols, disc} (défauts : colonnes 1, disque 5 —
-         l'état historique), persisté comme les autres réglages. Tous les
-         moteurs partagent la palette fixe des dépôts, les parts au plus
-         fort reste (applyShares), l'infobulle et le filtrage croisé
-         (data-depotkey). ===== */
+      /* ===== Style des graphiques (Paramètres) : UN choix global parmi
+         3 styles (CHART_PRESETS), appliqué partout. Le style Classique
+         garde les défauts historiques colonnes 1 / disque 5. Les moteurs
+         ci-dessous restent inchangés ; seuls les designs des 3 styles
+         sont proposés. ===== */
       var COL_STYLE_NAMES = ["Colonnes actuelles (plates)", "Colonnes dégradées arrondies", "Colonnes 3D", "Colonnes sucettes", "Barres horizontales", "Colonnes + tendance", "Colonnes capsules", "Colonnes à pastille valeur", "Monochrome + leader doré", "Colonnes grille pro"];
       var DISC_STYLE_NAMES = ["Anneau fin", "Anneau épais arrondi", "Demi-anneau", "Barres radiales", "Camembert moderne", "Anneau à segments espacés", "Double anneau — soleil", "Rose des vents", "Anneaux concentriques", "Camembert 3D incliné"];
-      function chartColsStyle(){ var s = DB && DB.chartStyle ? parseInt(DB.chartStyle.cols, 10) : 1; return s >= 1 && s <= 10 ? s : 1; }
-      function chartDiscStyle(){ var s = DB && DB.chartStyle ? parseInt(DB.chartStyle.disc, 10) : 5; return s >= 1 && s <= 10 ? s : 5; }
-      /* Emplacements graphiques auxquels un design s'applique (Paramètres >
-         Style des graphiques) : le design est enregistré PAR EMPLACEMENT ;
-         un emplacement sans design propre hérite du style global. */
-      var CHART_COLS_LOCS = [
-        { key: "analyses", label: "Analyses (graphiques par dépôt)" },
-        { key: "deptVentes", label: "Département GDS — Expéditions par dépôt" },
-        { key: "deptEvolution", label: "Département GDS — Évolution 6 mois" }
-      ];
-      var CHART_DISC_LOCS = [
-        { key: "analyses", label: "Analyses (répartition des dépôts)" },
-        { key: "deptRepartition", label: "Département GDS — Répartition des expéditions" }
-      ];
-      function chartColsStyleFor(loc){
-        var cs = DB && DB.chartStyle ? DB.chartStyle : null;
-        var v = cs && cs.colsLoc ? parseInt(cs.colsLoc[loc], 10) : NaN;
-        return (v >= 1 && v <= 10) ? v : chartColsStyle();
-      }
-      function chartDiscStyleFor(loc){
-        var cs = DB && DB.chartStyle ? DB.chartStyle : null;
-        var v = cs && cs.discLoc ? parseInt(cs.discLoc[loc], 10) : NaN;
-        return (v >= 1 && v <= 10) ? v : chartDiscStyle();
-      }
+      function chartPreset(){ return chartPresetById(DB && DB.chartStyle ? parseInt(DB.chartStyle.preset, 10) : 1); }
+      function chartColsStyle(){ return chartPreset().cols; }
+      function chartDiscStyle(){ return chartPreset().disc; }
+      function chartColsStyleFor(loc){ return chartColsStyle(); }
+      function chartDiscStyleFor(loc){ return chartDiscStyle(); }
       function darkenColor(hex, f){
         var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
         if (!m) return hex;
@@ -9337,7 +9354,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       function settingsCatSummary(id){
         if (id === "nom") return DB.appName + (DB.userName ? " — " + DB.userName : "");
         if (id === "apparence") return DB.theme === "dark" ? "Mode nuit activé" : "Mode jour activé";
-        if (id === "graphiques") return "Colonnes : " + COL_STYLE_NAMES[chartColsStyle() - 1] + " · Disque : " + DISC_STYLE_NAMES[chartDiscStyle() - 1];
+        if (id === "graphiques") return "Style : " + chartPreset().name + " — " + chartPreset().desc;
         if (id === "dashstyle") return "Style actif : " + dashStyleName(dashStyleId());
         if (id === "mode"){ var am2 = activeMode(); return am2 ? "Mode actif : " + am2.name : ""; }
         if (id === "sync") return syncStatusText() + " — espace « " + syncCfg().espace + " »";
@@ -9374,34 +9391,19 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           });
         });
       }
-      /* Mini-aperçus des Paramètres > Style des graphiques : rendus par les
-         MÊMES moteurs que les graphiques d'Analyses (cmpColsHTML /
-         pieChartHTML en mode mini), sur la distribution d'exemple. */
-      function chartStyleOptionsHTML(kind){
-        var cur = kind === "cols" ? chartColsStyle() : chartDiscStyle();
-        var names = kind === "cols" ? COL_STYLE_NAMES : DISC_STYLE_NAMES;
-        var locs = kind === "cols" ? CHART_COLS_LOCS : CHART_DISC_LOCS;
+      /* Mini-aperçus des 3 styles de graphiques : rendus par les MÊMES
+         moteurs que les graphiques d'Analyses, sur l'exemple. Un clic
+         applique le style partout, immédiatement. */
+      function chartStyleOptionsHTML(){
+        var cur = chartPreset().id;
         var sample = chartSampleItems();
-        var pick = ui.chartPick ? (ui.chartPick[kind] || 0) : 0;
-        var h = '<div class="chart-style-grid">' + names.map(function(nm, idx){
-          var n = idx + 1;
-          var prev = kind === "cols" ? cmpColsHTML(sample, n, true) : pieChartHTML(sample, "expédié — novembre 2026", n, true);
-          return '<button type="button" class="chart-opt' + (n === cur ? " on" : "") + (n === pick ? " pick" : "") + '" data-chartopt="' + kind + ":" + n + '" aria-pressed="' + (n === cur ? "true" : "false") + '"><span class="co-prev">' + prev + '</span><span class="co-name">' + n + ". " + esc(nm) + '</span>' + (n === cur ? '<span class="co-on">Actif</span>' : "") + '</button>';
+        return '<div class="chart-style-grid chart-preset-grid">' + CHART_PRESETS.map(function(pr){
+          var prev = '<span class="chart-preset-prev"><span>' + cmpColsHTML(sample, pr.cols, true) + '</span><span>' + pieChartHTML(sample, "expédié — novembre 2026", pr.disc, true) + '</span></span>';
+          return '<button type="button" class="chart-opt' + (pr.id === cur ? " on" : "") + '" data-chartpreset="' + pr.id + '" aria-pressed="' + (pr.id === cur ? "true" : "false") + '">' + prev +
+            '<span class="co-name">' + pr.id + ". " + esc(pr.name) + '</span>' +
+            '<span class="msub">' + esc(pr.desc) + '</span>' +
+            (pr.id === cur ? '<span class="co-on">Actuel</span>' : '') + '</button>';
         }).join("") + '</div>';
-        /* Sélecteur d'emplacements : visible après le clic sur un design.
-           Le design n'est enregistré que pour les emplacements cochés ;
-           les autres gardent leur style actuel. « Tous » coche tout et
-           réaligne aussi le style global (ancien comportement). */
-        if (pick >= 1 && pick <= 10){
-          h += '<div class="chart-apply"><div class="ca-title">Appliquer à : ' + pick + ". " + esc(names[pick - 1]) + '</div>' +
-            '<label class="check"><input type="checkbox" data-chartloc-all="' + kind + '" checked> <strong>Tous</strong></label>' +
-            locs.map(function(L){
-              var curLoc = kind === "cols" ? chartColsStyleFor(L.key) : chartDiscStyleFor(L.key);
-              return '<label class="check"><input type="checkbox" data-chartloc="' + kind + ":" + L.key + '" checked> ' + esc(L.label) + ' <span class="ca-cur">(actuel : ' + curLoc + ". " + esc(names[curLoc - 1]) + ')</span></label>';
-            }).join("") +
-            '<button type="button" class="btn primary" data-chartapply="' + kind + '">Appliquer</button></div>';
-        }
-        return h;
       }
       /* Miniatures schématiques des styles de tableau de bord : petits
          blocs CSS (divs) qui dessinent la disposition de chaque style —
@@ -9511,8 +9513,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         }
 
         if (cat.id === "graphiques"){
-          h += '<div class="settings-card" style="max-width:980px"><h3>Colonnes</h3>' + chartStyleOptionsHTML("cols") + '</div>';
-          h += '<div class="settings-card" style="max-width:980px"><h3>Répartition (disque)</h3>' + chartStyleOptionsHTML("disc") + '</div>';
+          h += '<div class="settings-card" style="max-width:980px"><h3>Style des graphiques</h3>' + chartStyleOptionsHTML() + '</div>';
         }
 
         if (cat.id === "dashstyle"){
@@ -9755,51 +9756,13 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           }, "Supprimer");
         });
 
-        /* Style des graphiques : le clic sur un design le SÉLECTIONNE et
-           ouvre le sélecteur « Appliquer à : » ; le bouton Appliquer
-           enregistre le design pour les seuls emplacements cochés (les
-           autres gardent leur style) et persiste (save() → sauvegarde
-           JSON et synchronisation). « Tous » réaligne aussi le global. */
-        $("main").querySelectorAll("[data-chartopt]").forEach(function(b){ b.addEventListener("click", function(){
-          var parts = this.getAttribute("data-chartopt").split(":");
-          if (!ui.chartPick) ui.chartPick = { cols: 0, disc: 0 };
-          ui.chartPick[parts[0]] = parseInt(parts[1], 10);
-          render();
-        }); });
-        $("main").querySelectorAll("[data-chartloc-all]").forEach(function(cb){ cb.addEventListener("change", function(){
-          var kind = this.getAttribute("data-chartloc-all"), on = this.checked;
-          $("main").querySelectorAll("[data-chartloc]").forEach(function(o){
-            if (o.getAttribute("data-chartloc").split(":")[0] === kind) o.checked = on;
-          });
-        }); });
-        $("main").querySelectorAll("[data-chartloc]").forEach(function(cb){ cb.addEventListener("change", function(){
-          var kind = this.getAttribute("data-chartloc").split(":")[0];
-          var boxes = Array.prototype.slice.call($("main").querySelectorAll("[data-chartloc]")).filter(function(o){ return o.getAttribute("data-chartloc").split(":")[0] === kind; });
-          var all = $("main").querySelector("[data-chartloc-all='" + kind + "']");
-          if (all) all.checked = boxes.every(function(o){ return o.checked; });
-        }); });
-        $("main").querySelectorAll("[data-chartapply]").forEach(function(b){ b.addEventListener("click", function(){
-          var kind = this.getAttribute("data-chartapply");
-          var n = ui.chartPick ? (ui.chartPick[kind] || 0) : 0;
-          if (!(n >= 1 && n <= 10)) return;
-          var locs = kind === "cols" ? CHART_COLS_LOCS : CHART_DISC_LOCS;
-          var checked = [];
-          $("main").querySelectorAll("[data-chartloc]").forEach(function(o){
-            var p = o.getAttribute("data-chartloc").split(":");
-            if (p[0] === kind && o.checked) checked.push(p[1]);
-          });
-          if (!checked.length){ toast("Cochez au moins un emplacement."); return; }
-          if (!DB.chartStyle) DB.chartStyle = { cols: 1, disc: 5, colsLoc: {}, discLoc: {} };
-          if (!DB.chartStyle.colsLoc) DB.chartStyle.colsLoc = {};
-          if (!DB.chartStyle.discLoc) DB.chartStyle.discLoc = {};
-          var store = kind === "cols" ? DB.chartStyle.colsLoc : DB.chartStyle.discLoc;
-          checked.forEach(function(k){ store[k] = n; });
-          if (checked.length === locs.length){ if (kind === "cols") DB.chartStyle.cols = n; else DB.chartStyle.disc = n; }
-          ui.chartPick[kind] = 0;
+        /* Style des graphiques : un clic applique le style choisi
+           partout et persiste (save() → sauvegarde JSON et sync). */
+        $("main").querySelectorAll("[data-chartpreset]").forEach(function(b){ b.addEventListener("click", function(){
+          var pr = chartPresetById(parseInt(this.getAttribute("data-chartpreset"), 10));
+          DB.chartStyle = { preset: pr.id, cols: pr.cols, disc: pr.disc };
           save(); render();
-          var names = kind === "cols" ? COL_STYLE_NAMES : DISC_STYLE_NAMES;
-          var labels = locs.filter(function(L){ return checked.indexOf(L.key) !== -1; }).map(function(L){ return L.label; });
-          toast("Style appliqué — " + names[n - 1] + " → " + labels.join(" ; ") + ".");
+          toast("Style des graphiques appliqué partout : " + pr.name + ".");
         }); });
 
         /* Style du tableau de bord : le clic sur un style ouvre sa
@@ -13657,10 +13620,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       /* ================= Additions 2026-12-13 (choix de San) =================
          2 Retours/Avoirs · 3 Fiche produit unifiée · 5 Alerte rupture < 3 j
          7 Résumé du jour (texte) · 8 Stock tous dépôts · 15 Pics inhabituels
-         19 Étiquettes d'emplacement · 20 Recherche vocale · 21 Mode réunion
+         19 Étiquettes d'emplacement
          23 Ancienneté FIFO · 24 Calcul de chargement · 27 Stock négatif
-         29 Espace de stockage · 30 Produits sans vente · 36 Assistant
-         questions · 37 Fiche dépôt · 40 Valeur du stock · 41 Export produit.
+         29 Espace de stockage · 30 Produits sans vente
+         37 Fiche dépôt · 40 Valeur du stock · 41 Export produit.
          Données de référence manuelles (prix / poids / volume par produit,
          capacité par dépôt) : DB.productRefs / DB.depotCapacites, persistées,
          synchronisées et couvertes par Undo comme les seuils. Aucune saisie
@@ -13718,6 +13681,71 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var found = null;
         productCatalog().forEach(function(p){ if (p.key === ck) found = p; });
         return found || { key: ck, code: ck, designation: "" };
+      }
+      /* Une référence produit existe-t-elle ? (prix, poids ou volume
+         saisi, ou capacité de dépôt) — pilote l'affichage discret des
+         écrans qui en dépendent. */
+      function hasProductRefs(){
+        var refs = DB.productRefs || {};
+        for (var k in refs){
+          var r = refs[k];
+          if (r && (prodRefVal(k, "prix") != null || prodRefVal(k, "poids") != null || prodRefVal(k, "volume") != null)) return true;
+        }
+        var caps = DB.depotCapacites || {};
+        for (var d in caps){ if (caps[d] != null && caps[d] !== "" && isFinite(num(caps[d]))) return true; }
+        return false;
+      }
+      /* Écran unique de saisie des références (prix / poids / volume) :
+         point d'entrée tant qu'aucune donnée n'existe ; ensuite Valeur
+         et Espace deviennent des onglets Analyses et Calcul de
+         chargement apparaît dans Outils. Les données saisies ne sont
+         jamais supprimées par ce mécanisme d'affichage. */
+      function renderReferencesProduits(){
+        var catalog = productCatalog();
+        var has = hasProductRefs();
+        var h = '<div class="page-head"><div><h2>Références produits</h2></div></div>';
+        h += '<div class="panel"><div class="msub" style="margin-bottom:12px">Prix, poids et volume unitaires saisis manuellement, une fois pour toutes. Dès qu\u2019une valeur est renseignée, les écrans Valeur du stock et Espace de stockage (onglets Analyses) et Calcul de chargement (Outils) apparaissent.</div>';
+        if (has){
+          h += '<div class="head-actions" style="margin-bottom:12px">' +
+            '<button type="button" class="btn" data-refgo="ana-valeur">Valeur du stock</button>' +
+            '<button type="button" class="btn" data-refgo="ana-espace">Espace de stockage</button>' +
+            '<button type="button" class="btn" data-refgo="calcul-camion">Calcul de chargement</button></div>';
+        }
+        if (!catalog.length) h += '<div class="empty"><strong>Aucun produit connu</strong></div>';
+        else {
+          h += '<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Code</th><th>Désignation</th><th class="num">Prix unitaire</th><th class="num">Poids (kg)</th><th class="num">Volume (m³)</th></tr></thead><tbody>' +
+            catalog.map(function(p){
+              function inp(field, label){
+                var v = prodRefVal(p.key, field);
+                return '<td class="num"><input type="number" min="0" step="any" value="' + (v != null ? esc(String(v)) : "") + '" placeholder="—" data-refprod="' + field + '|' + esc(p.key) + '" style="width:120px" aria-label="' + label + ' de ' + esc(p.code) + '"></td>';
+              }
+              return '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.designation) + '</td>' +
+                inp("prix", "Prix unitaire") + inp("poids", "Poids en kg") + inp("volume", "Volume en m³") + '</tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        $("main").innerHTML = h;
+        $("main").querySelectorAll("[data-refgo]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var v = this.getAttribute("data-refgo");
+            ui.view = v;
+            if (v.indexOf("ana-") === 0) ui.anaTab = v;
+            if (v === "calcul-camion") ui.openOutils = true;
+            render(); window.scrollTo(0, 0);
+          });
+        });
+        $("main").querySelectorAll("[data-refprod]").forEach(function(inp){
+          inp.addEventListener("change", function(){
+            var parts = this.getAttribute("data-refprod").split("|");
+            var v = parseRefInput(this.value);
+            if (v === undefined){ toast("Valeur invalide : nombre supérieur ou égal à 0, ou vide."); render(); return; }
+            var info = productInfo(parts[1]);
+            if (setProdRef(parts[1], parts[0], v, info.code, info.designation)){
+              render();
+              toast(hasProductRefs() ? "Référence enregistrée — Valeur, Espace et Chargement sont maintenant visibles." : "Référence enregistrée.");
+            }
+          });
+        });
       }
       /* Stock d'un produit dans chaque dépôt (base réelle si connue, sinon
          calculée — étiquetée honnêtement ligne par ligne). */
@@ -13986,8 +14014,16 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             neg.map(function(x){ return '<tr><td>' + esc(x.prod.code) + '</td><td>' + esc(x.prod.designation) + '</td><td>' + esc(depotLabel(x.depot.nom)) + '</td><td class="num">' + fmt(x.prod.current) + '</td><td class="num">' + (x.prod.reel != null ? fmt(x.prod.reel) : "—") + '</td></tr>'; }).join("") +
             '</tbody></table></div>';
         }
-        openModal('<h3>' + esc(title) + '</h3>' + body + '<div style="margin-top:14px;text-align:right"><button type="button" class="btn" id="alertListClose">Fermer</button></div>', true);
+        openModal('<h3>' + esc(title) + '</h3>' + body + '<div style="margin-top:14px;text-align:right">' +
+          (kind === "rupture" ? '<button type="button" class="btn" id="alertListGo">Ouvrir Couverture de stock</button> ' : '') +
+          '<button type="button" class="btn" id="alertListClose">Fermer</button></div>', true);
         $("alertListClose").addEventListener("click", closeModal);
+        var alg = $("alertListGo");
+        if (alg) alg.addEventListener("click", function(){
+          closeModal();
+          ui.view = "ana-couverture"; ui.anaTab = "ana-couverture";
+          render(); window.scrollTo(0, 0);
+        });
       }
 
       /* ---------- 7 · Résumé du jour (texte à copier) ---------- */
@@ -14130,73 +14166,6 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         });
       }
 
-      /* ---------- 20 · Recherche vocale (Web Speech API, fr-FR) ---------- */
-      function voiceSearchSupported(){
-        return typeof window !== "undefined" && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-      }
-      function startVoiceSearch(){
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR){ toast("Recherche vocale non disponible sur cet appareil ou ce navigateur."); return; }
-        var rec;
-        try { rec = new SR(); } catch(e){ toast("Recherche vocale non disponible sur cet appareil ou ce navigateur."); return; }
-        rec.lang = "fr-FR";
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        var btn = $("btnVoiceSearch");
-        if (btn) btn.disabled = true;
-        toast("Parlez… (la reconnaissance vocale du navigateur peut exiger une connexion Internet)");
-        rec.onresult = function(ev){
-          var txt = "";
-          try { txt = ev.results[0][0].transcript || ""; } catch(e){}
-          if (txt){
-            ui.gq = txt.trim();
-            render();
-            var inp = $("gqInput"); if (inp) inp.focus();
-          }
-        };
-        rec.onerror = function(ev){
-          toast("Recherche vocale impossible" + (ev && ev.error ? " (" + ev.error + ")" : "") + " — vérifiez le micro et la connexion.");
-          if (btn) btn.disabled = false;
-        };
-        rec.onend = function(){ if (btn) btn.disabled = false; };
-        try { rec.start(); } catch(e){ toast("Recherche vocale impossible à démarrer."); if (btn) btn.disabled = false; }
-      }
-
-      /* ---------- 21 · Mode réunion ---------- */
-      function openReunion(){
-        var ctx = dashContext();
-        var specs = dashSpecs(ctx);
-        var box = $("reunionBox");
-        if (!box){
-          box = document.createElement("div");
-          box.id = "reunionBox"; box.className = "reunion"; box.setAttribute("aria-hidden", "true");
-          document.body.appendChild(box);
-        }
-        var depotLbl = ui.depotId === "all" ? "Tous les dépôts" : depotLabel(depotName(ui.depotId));
-        var periodLbl = ctx.rng === "mois" ? monthLabelFR(ui.month) : (ctx.rng === "7jours" ? "7 derniers jours" : fmtDateFr(ui.date));
-        box.innerHTML =
-          '<div class="reunion-head"><div><div class="reunion-title">LOGISTOCK</div>' +
-          '<div class="reunion-sub">' + esc(depotLbl) + ' • ' + esc(periodLbl) + '</div></div>' +
-          '<button type="button" class="btn" id="btnReunionClose">Quitter (Échap)</button></div>' +
-          '<div class="reunion-kpis">' +
-          specs.map(function(s){
-            return '<div class="reunion-kpi" style="border-top:6px solid ' + s.color + '"><div class="rk-l">' + esc(s.label) + '</div><div class="rk-v">' + fmt(s.val) + '</div></div>';
-          }).join("") +
-          '<div class="reunion-kpi" style="border-top:6px solid #7b3fe4"><div class="rk-l">Rotations (' + esc(ctx.rngLbl) + ')</div><div class="rk-v">' + fmt(ctx.actCur.rot) + '</div>' +
-          '<div class="rk-sub">10T : ' + fmt(ctx.actCur.rotCamion["10T"]) + ' • 20T : ' + fmt(ctx.actCur.rotCamion["20T"]) + '</div></div>' +
-          '</div>' +
-          '<div class="reunion-chart"><h3>Production par mois</h3>' + monthBarsHTML() + '</div>';
-        box.classList.add("open");
-        box.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-        $("btnReunionClose").addEventListener("click", closeReunion);
-      }
-      function closeReunion(){
-        var box = $("reunionBox");
-        if (box){ box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); box.innerHTML = ""; }
-        document.body.style.overflow = "";
-      }
-
       /* ---------- 23 · Ancienneté du stock (FIFO estimé) ---------- */
       /* File FIFO par (dépôt, produit) : lot d'ancrage (photographie /
          ouverture manuelle) puis entrées chronologiques ; chaque sortie
@@ -14277,7 +14246,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         if (!ui.camionItems) ui.camionItems = [];
         var catalog = productCatalog();
         var t = camionTotals();
-        var h = '<div class="page-head"><div><h2>Calcul de chargement</h2></div></div>';
+        var h = '<div class="page-head"><div><h2>Calcul de chargement</h2></div><div class="head-actions"><button type="button" class="btn" data-refgo="references-produits">Références produits</button></div></div>';
         h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
           '<label style="flex:1 1 300px;max-width:480px">Produit<select id="camProdSel">' +
           catalog.map(function(p){ return '<option value="' + esc(p.key) + '">' + esc(p.code) + (p.designation ? " — " + esc(p.designation) : "") + '</option>'; }).join("") + '</select></label>' +
@@ -14364,7 +14333,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       function renderEspace(){
         var d = espaceData();
-        var h = '<div class="page-head"><div><h2>Espace de stockage</h2></div></div>';
+        var h = '<div class="page-head"><div><h2>Espace de stockage</h2></div><div class="head-actions"><button type="button" class="btn" data-refgo="references-produits">Références produits</button></div></div>';
         h += '<div class="panel"><div class="stat-chips"><span class="chip b">Volume occupé estimé : ' + fmt(d.totalVolume) + ' m³</span>' +
           (d.totalMissing ? '<span class="chip a">Volumes manquants : ' + fmt(d.totalMissing) + ' produit(s)</span>' : '') + '</div>' +
           '<div class="msub" style="margin:8px 0 12px">Volume estimé = stock (réel si connu, sinon calculé) × volume unitaire du catalogue. La capacité de chaque dépôt est saisie manuellement.</div>';
@@ -14417,7 +14386,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var depotId = ui.valDepot || "all";
         var d = valeurData(depotId);
         var catalog = productCatalog();
-        var h = '<div class="page-head"><div><h2>Valeur du stock</h2></div></div>';
+        var h = '<div class="page-head"><div><h2>Valeur du stock</h2></div><div class="head-actions"><button type="button" class="btn" data-refgo="references-produits">Références produits</button></div></div>';
         h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
           '<label>Dépôt' + depotSelectHTML("valDepotSel", depotId, true) + '</label></div>' +
           '<div class="stat-chips"><span class="chip b">Valeur estimée : ' + fmt(d.total) + '</span>' +
@@ -14518,154 +14487,6 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
 
 
-      /* ---------- 36 · Assistant questions (règles locales, hors ligne) ---------- */
-      var ASSIST_EXAMPLES = [
-        "ventes dépôt 7 ce mois",
-        "production novembre",
-        "transferts entrants dépôt 9",
-        "transferts sortants dépôt 7 mois dernier",
-        "ventes aujourd'hui",
-        "stock GRF-D500FB",
-        "top produits ce mois",
-        "retours ce mois"
-      ];
-      function assistMonth(q){
-        var names = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
-        for (var i = 0; i < names.length; i++){
-          if (q.indexOf(names[i]) !== -1){
-            var ym = /(\d{4})/.exec(q);
-            var year = ym ? ym[1] : String(new Date().getFullYear());
-            return year + "-" + pad(i + 1);
-          }
-        }
-        if (q.indexOf("mois dernier") !== -1 || q.indexOf("mois precedent") !== -1) return shiftMonth(monthISO(new Date()), -1);
-        return monthISO(new Date());
-      }
-      function assistDepot(q){
-        var m = /depot\s*(?:n[°o]?\s*)?([a-z0-9]+)/.exec(q);
-        if (!m) return null;
-        return ficheResolveDepot(m[1]) || depotByName(m[1]);
-      }
-      function assistMonthFigures(ym, depot){
-        var prodRows = DB.rows.journalier.production.filter(function(r){ return rowInMonth(r, ym); });
-        if (!prodRows.length) prodRows = DB.rows.mensuel.production.filter(function(r){ return rowInMonth(r, ym); });
-        if (depot) prodRows = prodRows.filter(function(r){ return r.depotId === depot.id; });
-        var production = prodRows.reduce(function(a, r){ return a + num(r.reception); }, 0);
-        var tr = monthRowsAll("transfert", ym), ve = monthRowsAll("vente", ym);
-        var entrants, sortants, ventes, rot;
-        if (depot){
-          var tt = strictDepotTotals(tr, ve, depot);
-          entrants = tt.entrants; sortants = tt.sortants; ventes = tt.ventes;
-          rot = tt.rotCamion["10T"] + tt.rotCamion["20T"] + tt.rotCamion[""];
-        } else {
-          entrants = sortants = tr.reduce(function(a, r){ return a + num(r.reception); }, 0);
-          ventes = ve.reduce(function(a, r){ return a + num(r.qteLivrer); }, 0);
-          var rc = rotationsByCamion(tr);
-          rot = rc["10T"] + rc["20T"] + rc[""];
-        }
-        return { production: production, entrants: entrants, sortants: sortants, ventes: ventes, rot: rot };
-      }
-      function assistantAnswer(raw){
-        var q = stripAcc(String(raw || "").toLowerCase()).replace(/\s+/g, " ").trim();
-        if (!q) return null;
-        var depot = assistDepot(q);
-        var depotLbl = depot ? depotLabel(depot.nom) : "Tous les dépôts";
-        /* stock <code> */
-        var mStock = /^stock\s+(.+)$/.exec(q);
-        if (mStock){
-          var token = mStock[1].replace(/\s+/g, "");
-          var found = null;
-          productCatalog().forEach(function(p){
-            if (ficheCodeKey(p.code) === ficheCodeKey(token) || stripAcc(p.code).replace(/[^a-z0-9]/g, "") === token.replace(/[^a-z0-9]/g, "")) found = p;
-          });
-          if (!found) return { title: "Produit introuvable", body: "Aucun produit ne correspond à « " + esc(mStock[1]) + " »." };
-          var st = productStockAll(found.key);
-          var detail = st.rows.map(function(x){ return esc(depotLabel(x.depot.nom)) + " : " + fmt(x.stock) + " (" + esc(x.baseLabel) + ")"; }).join(" • ");
-          return { title: "Stock " + found.code, value: fmt(st.total),
-                   body: esc(found.designation || "") + (detail ? "<br>" + detail : "<br>Absent des fiches de stock.") };
-        }
-        /* top produits */
-        if (q.indexOf("top") !== -1 && q.indexOf("produit") !== -1){
-          var ymT = assistMonth(q);
-          var abc = abcData(ymT);
-          if (!abc.rows.length) return { title: "Top produits — " + monthLabelFR(ymT), body: "Aucune sortie ce mois-ci." };
-          return { title: "Top produits — " + monthLabelFR(ymT),
-                   body: abc.rows.slice(0, 5).map(function(x, i){ return (i + 1) + ". " + esc(x.code) + " — " + fmt(x.qty) + " unités sorties"; }).join("<br>") };
-        }
-        /* retours */
-        if (q.indexOf("retour") !== -1 || q.indexOf("avoir") !== -1){
-          var ymR = assistMonth(q);
-          var rd = retoursData(ymR, depot ? depot.id : "all");
-          return { title: "Retours / Avoirs — " + monthLabelFR(ymR) + " • " + depotLbl, value: fmt(rd.total),
-                   body: fmt(rd.rows.length) + " ligne(s) de retour sur la période." };
-        }
-        /* aujourd'hui */
-        var isToday = q.indexOf("aujourd") !== -1;
-        var metric = null, label = "";
-        if (q.indexOf("production") !== -1){ metric = "production"; label = "Production"; }
-        else if (q.indexOf("transfert") !== -1 && q.indexOf("entrant") !== -1){ metric = "entrants"; label = "Transferts entrants"; }
-        else if (q.indexOf("transfert") !== -1 && q.indexOf("sortant") !== -1){ metric = "sortants"; label = "Transferts sortants"; }
-        else if (q.indexOf("transfert") !== -1){ metric = "sortants"; label = "Transferts sortants"; }
-        else if (q.indexOf("rotation") !== -1){ metric = "rot"; label = "Rotations"; }
-        else if (q.indexOf("vente") !== -1 || q.indexOf("expedition") !== -1){ metric = "ventes"; label = "Ventes"; }
-        if (!metric) return null;
-        if (isToday){
-          var iso = todayISO();
-          var prodJ = DB.rows.journalier.production.filter(function(r){ return r.date === iso && (!depot || r.depotId === depot.id); });
-          var trJ = DB.rows.journalier.transfert.filter(function(r){ return r.date === iso; });
-          var veJ = DB.rows.journalier.vente.filter(function(r){ return r.date === iso; });
-          var fig;
-          if (depot){
-            var tt2 = strictDepotTotals(trJ, veJ, depot);
-            fig = { production: prodJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
-                    entrants: tt2.entrants, sortants: tt2.sortants, ventes: tt2.ventes,
-                    rot: tt2.rotCamion["10T"] + tt2.rotCamion["20T"] + tt2.rotCamion[""] };
-          } else {
-            var rc2 = rotationsByCamion(trJ);
-            fig = { production: prodJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
-                    entrants: trJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
-                    sortants: trJ.reduce(function(a, r){ return a + num(r.reception); }, 0),
-                    ventes: veJ.reduce(function(a, r){ return a + num(r.qteLivrer); }, 0),
-                    rot: rc2["10T"] + rc2["20T"] + rc2[""] };
-          }
-          return { title: label + " — aujourd'hui (" + fmtDateFr(iso) + ") • " + depotLbl, value: fmt(fig[metric]),
-                   body: "Lignes journalier du jour, attribution par les champs des lignes." };
-        }
-        var ym = assistMonth(q);
-        var f = assistMonthFigures(ym, depot);
-        return { title: label + " — " + monthLabelFR(ym) + " • " + depotLbl, value: fmt(f[metric]),
-                 body: "Cumul journalier du mois (à défaut mensuel importé, jamais additionnés), attribution par les champs des lignes." };
-      }
-      function renderAssistant(){
-        var h = '<div class="page-head"><div><h2>Assistant questions</h2></div></div>';
-        h += '<div class="panel"><form id="assistForm" class="filters" style="margin-bottom:12px">' +
-          '<label style="flex:1 1 340px;max-width:560px">Votre question<input type="search" id="assistInput" placeholder="ventes dépôt 7 ce mois" value="' + esc(ui.assistQ || "") + '"></label>' +
-          '<button type="submit" class="btn primary">Répondre</button></form>' +
-          '<div class="stat-chips">' + ASSIST_EXAMPLES.map(function(ex){
-            return '<button type="button" class="chip" data-assist-ex="' + esc(ex) + '" style="cursor:pointer">' + esc(ex) + '</button>';
-          }).join("") + '</div>' +
-          '<div id="assistAnswer" style="margin-top:14px">' + (ui.assistAnswerHTML || "") + '</div></div>';
-        $("main").innerHTML = h;
-        function ask(q){
-          ui.assistQ = q;
-          var ans = assistantAnswer(q);
-          if (!ans){
-            ui.assistAnswerHTML = '<div class="alert" style="cursor:default">' + WARN_SVG + '<span><b>Question non comprise.</b> Essayez par exemple : ' +
-              ASSIST_EXAMPLES.map(function(ex){ return "« " + esc(ex) + " »"; }).join(", ") + '.</span></div>';
-          } else {
-            ui.assistAnswerHTML = '<div class="panel" style="margin:0"><h3>' + esc(ans.title) + '</h3>' +
-              (ans.value != null ? '<div style="font-size:38px;font-weight:800;line-height:1.15">' + esc(ans.value) + '</div>' : '') +
-              '<div class="msub" style="margin-top:6px">' + ans.body + '</div></div>';
-          }
-          render();
-          var inp = $("assistInput"); if (inp) inp.focus();
-        }
-        $("assistForm").addEventListener("submit", function(e){ e.preventDefault(); ask($("assistInput").value); });
-        $("main").querySelectorAll("[data-assist-ex]").forEach(function(b){
-          b.addEventListener("click", function(){ ask(this.getAttribute("data-assist-ex")); });
-        });
-      }
-
       /* ---------- 37 · Fiche dépôt ---------- */
       function renderFicheDepot(){
         if (!DB.depots.length){
@@ -14749,7 +14570,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         view: null, /* {x,y,w} fenêtre 2D en mètres */
         explode: 4, onlyFloor: false, three: null,
         prodOpen: true, prodFilter: "tous", prodQuery: "", placing: null,
-        cinqOpen: false, auditAnswers: null
+        cinqOpen: false, auditAnswers: null,
+        drawing: null, /* {type, floorId, points:[[x,y] absolus], cursor} forme libre en cours */
+        rightAngles: true, /* aide angles droits pendant le dessin (Maj = libre) */
+        selVertex: null /* sommet sélectionné de l'élément polygone courant */
       };
       /* Gabarit par défaut : l'entrepôt de San — rectangle longitudinal
          100 m × 40 m (4 000 m² par étage), 3 étages, monte-charge 1 au
@@ -14839,8 +14663,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       function planZoneOf(plan, el){
         var zones = plan.elements.filter(function(z){ return z.type === "zone" && z.floorId === el.floorId; });
         for (var i = 0; i < zones.length; i++){
-          var z = zones[i];
-          if (Math.abs(el.x - z.x) <= z.w / 2 && Math.abs(el.y - z.y) <= z.d / 2) return z;
+          if (planElContains(zones[i], el.x, el.y, 0)) return zones[i];
         }
         return null;
       }
@@ -14855,11 +14678,12 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       function planElLabel(depot, el){
         var loc = el.loc ? el.loc + " · " : "";
+        var surf = planIsPoly(el) ? " · " + fmt(Math.round(planElArea(el) * 10) / 10) + " m²" : "";
         if (el.type === "pile" && el.code){
           var st = planPileStock(depot, el);
-          return loc + el.code + (st ? " · " + fmt(st.qty) : "");
+          return loc + el.code + (st ? " · " + fmt(st.qty) : "") + surf;
         }
-        return loc + (el.name || PLAN_TYPES[el.type].label);
+        return loc + (el.name || PLAN_TYPES[el.type].label) + surf;
       }
       /* Code d'emplacement OPTIONNEL (A1, A2, B1…) : suggéré au placement,
          librement modifiable ou effaçable, jamais obligatoire. Suggestion :
@@ -14896,8 +14720,207 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       /* ---------- Vue 2D (SVG, mètres) ---------- */
       function planSnap(v){ return Math.round(v * 2) / 2; }
+      /* ---------- Formes libres (polygones) ----------
+         points : sommets [x,y] en mètres relatifs au centre (x,y) de
+         l'élément, avant rotation — comme le rectangle historique.
+         Le dessin se fait en coordonnées absolues du plan, converties
+         à la fermeture. Surface par la formule du lacet (shoelace). */
+      function planIsPoly(el){ return !!(el && PLAN_POLY_TYPES[el.type] && Array.isArray(el.points) && el.points.length >= 3); }
+      function planPolyAreaPts(pts){
+        var a = 0;
+        for (var i = 0; i < pts.length; i++){
+          var q = pts[(i + 1) % pts.length];
+          a += pts[i][0] * q[1] - q[0] * pts[i][1];
+        }
+        return Math.abs(a) / 2;
+      }
+      function planElArea(el){ return planIsPoly(el) ? planPolyAreaPts(el.points) : el.w * el.d; }
+      function planElPerimeter(el){
+        if (!planIsPoly(el)) return 2 * (el.w + el.d);
+        var per = 0;
+        for (var i = 0; i < el.points.length; i++){
+          var q = el.points[(i + 1) % el.points.length];
+          per += Math.hypot(q[0] - el.points[i][0], q[1] - el.points[i][1]);
+        }
+        return per;
+      }
+      function planPolyCentroid(pts){
+        var a = 0, cx = 0, cy = 0;
+        for (var i = 0; i < pts.length; i++){
+          var q = pts[(i + 1) % pts.length];
+          var cross = pts[i][0] * q[1] - q[0] * pts[i][1];
+          a += cross; cx += (pts[i][0] + q[0]) * cross; cy += (pts[i][1] + q[1]) * cross;
+        }
+        if (Math.abs(a) < 1e-9){
+          var sx = 0, sy = 0;
+          pts.forEach(function(p){ sx += p[0]; sy += p[1]; });
+          return [sx / pts.length, sy / pts.length];
+        }
+        return [cx / (3 * a), cy / (3 * a)];
+      }
+      function planLocalPoint(el, px, py){
+        var rad = -el.rot * Math.PI / 180;
+        return [(px - el.x) * Math.cos(rad) - (py - el.y) * Math.sin(rad),
+                (px - el.x) * Math.sin(rad) + (py - el.y) * Math.cos(rad)];
+      }
+      function planAbsPoint(el, lx, ly){
+        var rad = el.rot * Math.PI / 180;
+        return [el.x + lx * Math.cos(rad) - ly * Math.sin(rad),
+                el.y + lx * Math.sin(rad) + ly * Math.cos(rad)];
+      }
+      function planAbsPoints(el){
+        return el.points.map(function(p){ return planAbsPoint(el, p[0], p[1]); });
+      }
+      function planPointInPoly(lx, ly, pts){
+        var inside = false;
+        for (var i = 0, j = pts.length - 1; i < pts.length; j = i++){
+          var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+          if (((yi > ly) !== (yj > ly)) && (lx < (xj - xi) * (ly - yi) / (yj - yi) + xi)) inside = !inside;
+        }
+        return inside;
+      }
+      function planDistToSeg(px, py, a, b){
+        var dx = b[0] - a[0], dy = b[1] - a[1];
+        var len2 = dx * dx + dy * dy;
+        var t = len2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / len2)) : 0;
+        return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+      }
+      /* Le point du plan (px,py) est-il dans l'élément ? Polygone :
+         intérieur ou bord à tol près (cloison fine cliquable). */
+      function planElContains(el, px, py, tol){
+        var lp = planLocalPoint(el, px, py);
+        if (planIsPoly(el)){
+          if (planPointInPoly(lp[0], lp[1], el.points)) return true;
+          if (tol > 0){
+            for (var i = 0; i < el.points.length; i++){
+              if (planDistToSeg(lp[0], lp[1], el.points[i], el.points[(i + 1) % el.points.length]) <= tol) return true;
+            }
+          }
+          return false;
+        }
+        return Math.abs(lp[0]) <= Math.max(el.w / 2, tol) && Math.abs(lp[1]) <= Math.max(el.d / 2, tol);
+      }
+      /* Remplace les sommets (locaux) en resynchronisant centre et boîte
+         englobante, sans déplacer la forme sur le plan. */
+      function planSetLocalPoints(el, pts){
+        var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        pts.forEach(function(p){
+          minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+          minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+        });
+        var bcx = (minX + maxX) / 2, bcy = (minY + maxY) / 2;
+        var abs = planAbsPoint(el, bcx, bcy);
+        el.x = Math.round(abs[0] * 100) / 100;
+        el.y = Math.round(abs[1] * 100) / 100;
+        el.w = Math.max(0.2, Math.round((maxX - minX) * 100) / 100);
+        el.d = Math.max(0.2, Math.round((maxY - minY) * 100) / 100);
+        el.points = pts.map(function(p){
+          return [Math.round((p[0] - bcx) * 100) / 100, Math.round((p[1] - bcy) * 100) / 100];
+        });
+      }
+      function planSegCross(a, b, c, d){
+        function orient(p, q, r){ return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
+        var o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+        return ((o1 > 0) !== (o2 > 0)) && ((o3 > 0) !== (o4 > 0)) &&
+          Math.abs(o1) > 1e-9 && Math.abs(o2) > 1e-9 && Math.abs(o3) > 1e-9 && Math.abs(o4) > 1e-9;
+      }
+      function planPolySelfIntersects(pts){
+        var n = pts.length;
+        for (var i = 0; i < n; i++){
+          for (var j = i + 1; j < n; j++){
+            if (j === i + 1 || (i === 0 && j === n - 1)) continue;
+            if (planSegCross(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return true;
+          }
+        }
+        return false;
+      }
+      /* Point de dessin : magnétisme 0,5 m + aide angles droits
+         (activée par défaut, case dans la barre ; Maj maintenue =
+         segment libre). L'aide force le segment horizontal ou
+         vertical depuis le dernier coin — formes en L/T/U propres. */
+      function planDrawPoint(drawing, p, freeAngle){
+        var x = planSnap(p.x), y = planSnap(p.y);
+        var last = drawing.points[drawing.points.length - 1];
+        if (last && planUI.rightAngles && !freeAngle){
+          if (Math.abs(x - last[0]) >= Math.abs(y - last[1])) y = last[1];
+          else x = last[0];
+        }
+        return [x, y];
+      }
+      function planStartDrawing(depot, plan, floor, type){
+        if (!PLAN_POLY_TYPES[type]) return;
+        planUI.drawing = { type: type, floorId: floor.id, points: [], cursor: null };
+        planUI.placing = null;
+        planUI.selId = null; planUI.selVertex = null;
+        planRedraw2D(depot, plan, floor);
+        planRefreshPanel(depot, plan, floor);
+        planRefreshSelBar(depot, plan, floor);
+        var stage = $("planStage2d");
+        /* défilement instantané : un défilement doux décalerait les
+           premiers coins cliqués pendant l'animation */
+        if (stage) stage.scrollIntoView({ block: "center" });
+        toast("Forme libre — " + PLAN_TYPES[type].label + " : cliquez chaque coin sur le plan, puis « Terminer » (ou cliquez le premier coin). Échap pour annuler.");
+      }
+      function planCancelDrawing(depot, plan, floor){
+        if (!planUI.drawing) return;
+        planUI.drawing = null;
+        planRedraw2D(depot, plan, floor);
+        planRefreshSelBar(depot, plan, floor);
+        toast("Dessin annulé, rien n\u2019a été ajouté.");
+      }
+      function planFinishDrawing(depot, plan, floor){
+        var dr = planUI.drawing;
+        if (!dr) return;
+        if (dr.points.length < 3){ toast("Il faut au moins 3 coins pour fermer la forme."); return; }
+        if (planPolySelfIntersects(dr.points)){
+          toast("La forme se croise elle-même : retirez le dernier point ou annulez, puis redessinez sans croiser les côtés.");
+          return;
+        }
+        var area = planPolyAreaPts(dr.points);
+        if (area < 0.2){ toast("Forme trop petite (" + fmt(Math.round(area * 100) / 100) + " m²) : agrandissez-la."); return; }
+        var t = PLAN_TYPES[dr.type];
+        pushUndo("Plan du dépôt : forme libre " + t.label);
+        var el = {
+          id: uid(), type: dr.type, floorId: floor.id, name: "",
+          x: 0, y: 0, w: 1, d: 1, rot: 0, color: t.color, points: dr.points.slice()
+        };
+        if (dr.type === "pile"){ el.support = "palette"; el.levels = 3; el.autoHeight = false; el.productKey = ""; el.code = ""; el.designation = ""; el.loc = planLocSuggest(plan); }
+        if (dr.type === "rayonnage"){ el.levels = 4; el.loc = ""; }
+        /* points absolus -> relatifs au centre de la boîte englobante */
+        var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        dr.points.forEach(function(p){
+          minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+          minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+        });
+        el.x = (minX + maxX) / 2; el.y = (minY + maxY) / 2;
+        el.w = Math.max(0.2, maxX - minX); el.d = Math.max(0.2, maxY - minY);
+        el.points = dr.points.map(function(p){ return [p[0] - el.x, p[1] - el.y]; });
+        plan.elements.push(el);
+        planUI.drawing = null;
+        planUI.selId = el.id; planUI.selVertex = null;
+        logHistory("Plan du dépôt", "", "Plan du dépôt", depot.nom,
+          "Forme libre ajoutée : " + t.label + " — " + fmt(Math.round(area * 10) / 10) + " m², " + el.points.length + " coins — " + floor.name);
+        planAfterEdit(depot, plan, floor);
+        toast(t.label + " en forme libre créé : " + fmt(Math.round(area * 10) / 10) + " m². Glissez les coins pour ajuster, cliquez un côté pour ajouter un coin.");
+      }
+      function planDeleteVertex(depot, plan, floor, el, idx){
+        if (!planIsPoly(el) || idx == null || idx < 0 || idx >= el.points.length) return;
+        if (el.points.length <= 3){ toast("Une forme libre garde au moins 3 coins."); return; }
+        pushUndo("Plan du dépôt : coin retiré");
+        var pts = el.points.slice();
+        pts.splice(idx, 1);
+        planSetLocalPoints(el, pts);
+        planUI.selVertex = null;
+        planAfterEdit(depot, plan, floor);
+        toast("Coin retiré — surface : " + fmt(Math.round(planElArea(el) * 10) / 10) + " m².");
+      }
       function planSvgHTML(depot, plan, floor, forPrint){
         var L = floor.length, W = floor.width;
+        var dark = !forPrint && isDarkTheme();
+        var gridCol = dark ? "#2b3d4f" : "#e3ebf1";
+        var axisCol = dark ? "#96a9bc" : "#68798a";
+        var floorFill = dark ? "#16222e" : "#fbfdfe";
+        var floorStroke = dark ? "#96a9bc" : "#10283d";
         var view = (!forPrint && planUI.view && planUI.view.floorId === floor.id)
           ? planUI.view : { x: -6, y: -6, w: L + 12 };
         var vh = view.w * (W + 12) / (L + 12);
@@ -14905,15 +14928,15 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         /* grille 5 m + cotes */
         var step = view.w > 160 ? 10 : 5;
         for (var gx = 0; gx <= L; gx += step){
-          h += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + W + '" stroke="#e3ebf1" stroke-width="0.12"/>';
-          h += '<text x="' + gx + '" y="-1.6" font-size="2.4" fill="#68798a" text-anchor="middle">' + gx + '</text>';
+          h += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + W + '" stroke="' + gridCol + '" stroke-width="0.12"/>';
+          h += '<text x="' + gx + '" y="-1.6" font-size="2.4" fill="' + axisCol + '" text-anchor="middle">' + gx + '</text>';
         }
         for (var gy = 0; gy <= W; gy += step){
-          h += '<line x1="0" y1="' + gy + '" x2="' + L + '" y2="' + gy + '" stroke="#e3ebf1" stroke-width="0.12"/>';
-          h += '<text x="-1.6" y="' + (gy + 0.8) + '" font-size="2.4" fill="#68798a" text-anchor="end">' + gy + '</text>';
+          h += '<line x1="0" y1="' + gy + '" x2="' + L + '" y2="' + gy + '" stroke="' + gridCol + '" stroke-width="0.12"/>';
+          h += '<text x="-1.6" y="' + (gy + 0.8) + '" font-size="2.4" fill="' + axisCol + '" text-anchor="end">' + gy + '</text>';
         }
-        h += '<rect x="0" y="0" width="' + L + '" height="' + W + '" fill="#fbfdfe" stroke="#10283d" stroke-width="0.35"/>';
-        h += '<text x="' + (L / 2) + '" y="' + (W + 4.6) + '" font-size="3" fill="#10283d" text-anchor="middle" font-weight="700">' + fmt(L) + ' m × ' + fmt(W) + ' m — ' + fmt(L * W) + ' m²</text>';
+        h += '<rect x="0" y="0" width="' + L + '" height="' + W + '" fill="' + floorFill + '" stroke="' + floorStroke + '" stroke-width="0.35"/>';
+        h += '<text x="' + (L / 2) + '" y="' + (W + 4.6) + '" font-size="3" fill="' + floorStroke + '" text-anchor="middle" font-weight="700">' + fmt(L) + ' m × ' + fmt(W) + ' m — ' + fmt(L * W) + ' m²</text>';
         var els = planVisibleElements(plan, floor.id).slice();
         /* zones et allées dessous, piles et structures dessus */
         var order = { zone: 0, allee: 1, quai: 2, cloison: 3, rayonnage: 4, pile: 5, escalier: 6, "monte-charge": 7, porte: 8, poteau: 9 };
@@ -14924,13 +14947,25 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           var ghost = PLAN_TYPES[el.type].span && el.floorId !== floor.id;
           var fillOp = el.type === "zone" ? 0.16 : el.type === "allee" ? 0.55 : 0.88;
           h += '<g class="plan-el' + (sel ? " sel" : "") + (found ? " found" : "") + '" data-plan-el="' + el.id + '" transform="translate(' + el.x + ' ' + el.y + ') rotate(' + el.rot + ')"' + (ghost ? ' opacity="0.55"' : "") + '>';
-          h += '<rect class="plan-el-box" x="' + (-el.w / 2) + '" y="' + (-el.d / 2) + '" width="' + el.w + '" height="' + el.d + '" rx="0.4" fill="' + el.color + '" fill-opacity="' + fillOp + '" stroke="' + el.color + '" stroke-width="0.22"/>';
-          var pileIcon = el.type === "pile" && el.code ? productIconFor(el.productKey, el.designation).icon : null;
-          if (pileIcon && el.w >= 2.4 && el.d >= 2){
-            var iconBox = Math.min(el.w - 0.6, el.d - 1.3);
-            h += productIconSVG(pileIcon, -iconBox / 2, -el.d / 2 + 0.2, iconBox, iconBox, "#ffffff");
+          var poly = planIsPoly(el);
+          var centroid = poly ? planPolyCentroid(el.points) : [0, 0];
+          if (poly){
+            var ptsAttr = el.points.map(function(p){ return p[0] + "," + p[1]; }).join(" ");
+            if (el.type === "pile" && el.support === "palette"){
+              h += '<polygon points="' + ptsAttr + '" transform="translate(0 0.55)" fill="#b07a3f" fill-opacity="0.9" stroke="#96662f" stroke-width="0.15"/>';
+            }
+            h += '<polygon class="plan-el-box" points="' + ptsAttr + '" fill="' + el.color + '" fill-opacity="' + fillOp + '" stroke="' + el.color + '" stroke-width="0.22" stroke-linejoin="round"/>';
+          } else {
+            h += '<rect class="plan-el-box" x="' + (-el.w / 2) + '" y="' + (-el.d / 2) + '" width="' + el.w + '" height="' + el.d + '" rx="0.4" fill="' + el.color + '" fill-opacity="' + fillOp + '" stroke="' + el.color + '" stroke-width="0.22"/>';
           }
-          if (el.type === "pile" && el.support === "palette"){
+          var pileIcon = el.type === "pile" && el.code ? productIconFor(el.productKey, el.designation).icon : null;
+          var iconBox = 0;
+          if (pileIcon && el.w >= 2.4 && el.d >= 2){
+            iconBox = Math.min(el.w - 0.6, el.d - 1.3);
+            if (poly) h += productIconSVG(pileIcon, centroid[0] - iconBox / 2, centroid[1] - iconBox / 2 - 0.3, iconBox, iconBox, "#ffffff");
+            else h += productIconSVG(pileIcon, -iconBox / 2, -el.d / 2 + 0.2, iconBox, iconBox, "#ffffff");
+          }
+          if (!poly && el.type === "pile" && el.support === "palette"){
             h += '<rect x="' + (-el.w / 2) + '" y="' + (el.d / 2 - 0.55) + '" width="' + el.w + '" height="0.55" fill="#b07a3f" fill-opacity="0.9"/>';
           }
           if (el.type === "escalier"){
@@ -14952,15 +14987,63 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           var label = planElLabel(depot, el);
           if (el.w >= 3 && el.d >= 1.6){
             var fs = Math.max(1.5, Math.min(3, el.d / 3.2, (el.w * 1.7) / Math.max(6, label.length)));
-            var tc = (el.type === "zone" || el.type === "allee") ? "#10283d" : "#ffffff";
-            var ly = pileIcon ? (el.d / 2 - 0.55) : (fs * 0.36);
-            h += '<text x="0" y="' + ly + '" font-size="' + fs + '" fill="' + tc + '" text-anchor="middle" font-weight="700" pointer-events="none"' + '>' + esc(label) + '</text>';
+            var tc = (el.type === "zone" || el.type === "allee") ? (dark ? "#e7eff6" : "#10283d") : "#ffffff";
+            var lx = poly ? centroid[0] : 0;
+            var ly = poly ? (centroid[1] + (pileIcon && iconBox ? iconBox / 2 + fs * 0.75 : fs * 0.36))
+                          : (pileIcon ? (el.d / 2 - 0.55) : (fs * 0.36));
+            h += '<text x="' + lx + '" y="' + ly + '" font-size="' + fs + '" fill="' + tc + '" text-anchor="middle" font-weight="700" pointer-events="none"' + '>' + esc(label) + '</text>';
           }
-          if (sel && !forPrint){
+          if (sel && !forPrint && poly){
+            var hr = Math.max(0.6, view.w * 0.011);
+            el.points.forEach(function(p, i){
+              var q = el.points[(i + 1) % el.points.length];
+              var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+              h += '<circle class="plan-edge-mid" data-plan-edge="' + i + '" cx="' + mx + '" cy="' + my + '" r="' + (hr * 0.62) + '"/>';
+              h += '<circle class="plan-vertex-hit" cx="' + mx + '" cy="' + my + '" r="' + (hr * 1.9) + '" data-plan-edge-hit="' + i + '"/>';
+            });
+            el.points.forEach(function(p, i){
+              h += '<circle class="plan-vertex' + (planUI.selVertex === i ? " sel" : "") + '" data-plan-vertex="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="' + hr + '"/>';
+              h += '<circle class="plan-vertex-hit" data-plan-vertex="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (hr * 2.3) + '"/>';
+            });
+          } else if (sel && !forPrint){
             h += '<circle class="plan-handle" data-plan-resize="' + el.id + '" cx="' + (el.w / 2) + '" cy="' + (el.d / 2) + '" r="1.1"/>';
           }
           h += '</g>';
         });
+        /* aperçu du dessin de forme libre en cours */
+        if (!forPrint && planUI.drawing && planUI.drawing.floorId === floor.id){
+          var dr = planUI.drawing;
+          var dcol = PLAN_TYPES[dr.type].color;
+          h += '<g class="plan-draw-preview">';
+          if (dr.points.length >= 3){
+            h += '<polygon points="' + dr.points.map(function(p){ return p[0] + "," + p[1]; }).join(" ") +
+              '" fill="' + dcol + '" fill-opacity="0.22" stroke="none"/>';
+          }
+          if (dr.points.length >= 2){
+            h += '<polyline points="' + dr.points.map(function(p){ return p[0] + "," + p[1]; }).join(" ") +
+              '" fill="none" stroke="' + dcol + '" stroke-width="0.35" stroke-linejoin="round"/>';
+          }
+          if (dr.points.length >= 1 && dr.cursor){
+            var lastPt = dr.points[dr.points.length - 1];
+            h += '<line x1="' + lastPt[0] + '" y1="' + lastPt[1] + '" x2="' + dr.cursor[0] + '" y2="' + dr.cursor[1] +
+              '" stroke="' + dcol + '" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>';
+            if (dr.points.length >= 2){
+              h += '<line x1="' + dr.cursor[0] + '" y1="' + dr.cursor[1] + '" x2="' + dr.points[0][0] + '" y2="' + dr.points[0][1] +
+                '" stroke="' + dcol + '" stroke-width="0.22" stroke-dasharray="0.7 0.7" opacity="0.65"/>';
+            }
+          }
+          var dhr = Math.max(0.6, view.w * 0.011);
+          dr.points.forEach(function(p, i){
+            h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === 0 ? dhr * 1.35 : dhr) +
+              '" fill="' + (i === 0 && dr.points.length >= 3 ? "#00a651" : (dark ? "#16222e" : "#ffffff")) + '" stroke="' + dcol + '" stroke-width="0.28"/>';
+          });
+          if (dr.points.length >= 3){
+            var dc = planPolyCentroid(dr.points);
+            h += '<text x="' + dc[0] + '" y="' + dc[1] + '" font-size="2.6" fill="' + (dark ? "#e7eff6" : "#10283d") + '" text-anchor="middle" font-weight="700">' +
+              fmt(Math.round(planPolyAreaPts(dr.points) * 10) / 10) + ' m²</text>';
+          }
+          h += '</g>';
+        }
         h += '</svg>';
         return h;
       }
@@ -14981,26 +15064,112 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var svg = $("planSvg");
         if (!svg) return;
         var drag = null;
+        svg.addEventListener("contextmenu", function(evt){
+          evt.preventDefault();
+          /* clic droit sur un coin : le retirer (min. 3 coins) */
+          var vAttr = evt.target.getAttribute && evt.target.getAttribute("data-plan-vertex");
+          var eAttr = evt.target.getAttribute && evt.target.getAttribute("data-plan-edge-hit");
+          if (vAttr != null && eAttr == null && planUI.selId){
+            var el = planEl(plan, planUI.selId);
+            if (el && planIsPoly(el)) planDeleteVertex(depot, plan, floor, el, Number(vAttr));
+          }
+        });
+        svg.addEventListener("dblclick", function(evt){
+          if (planUI.drawing && planUI.drawing.points.length >= 3){
+            evt.preventDefault();
+            planFinishDrawing(depot, plan, floor);
+          }
+        });
         svg.addEventListener("pointerdown", function(evt){
-          var resizeId = evt.target.getAttribute && evt.target.getAttribute("data-plan-resize");
           var p = planSvgPoint(svg, evt);
+          /* ----- dessin de forme libre ----- */
+          if (planUI.drawing){
+            evt.preventDefault();
+            var dr = planUI.drawing;
+            if (evt.button === 2){ /* clic droit : retirer le dernier coin */
+              dr.points.pop();
+              planRedraw2D(depot, plan, floor);
+              planRefreshSelBar(depot, plan, floor);
+              return;
+            }
+            if (evt.button !== 0 && evt.pointerType === "mouse") return;
+            var pt = planDrawPoint(dr, p, evt.shiftKey);
+            /* clic sur le premier coin : fermer */
+            if (dr.points.length >= 3 &&
+                Math.hypot(pt[0] - dr.points[0][0], pt[1] - dr.points[0][1]) <= 1.5){
+              planFinishDrawing(depot, plan, floor);
+              return;
+            }
+            var lastPt = dr.points[dr.points.length - 1];
+            if (lastPt && Math.hypot(pt[0] - lastPt[0], pt[1] - lastPt[1]) < 0.25) return;
+            if (dr.points.length >= 60){ toast("60 coins maximum par forme."); return; }
+            dr.points.push(pt);
+            dr.cursor = pt;
+            planRedraw2D(depot, plan, floor);
+            planRefreshSelBar(depot, plan, floor);
+            return;
+          }
           if (planUI.placing){
             evt.preventDefault();
             planPlaceAt(depot, plan, floor, p.x, p.y);
             return;
           }
+          /* ----- coins et côtés du polygone sélectionné ----- */
+          var selEl = planUI.selId ? planEl(plan, planUI.selId) : null;
+          if (selEl && planIsPoly(selEl) && evt.button === 0){
+            var view = planUI.view && planUI.view.floorId === floor.id ? planUI.view : { w: floor.length + 12 };
+            var tol = Math.max(1.6, view.w * 0.028);
+            var lp = planLocalPoint(selEl, p.x, p.y);
+            var bestV = -1, bestVd = Infinity;
+            selEl.points.forEach(function(q, i){
+              var dd = Math.hypot(q[0] - lp[0], q[1] - lp[1]);
+              if (dd < bestVd){ bestVd = dd; bestV = i; }
+            });
+            if (bestV >= 0 && bestVd <= tol){
+              evt.preventDefault();
+              planUI.selVertex = bestV;
+              drag = { kind: "vertex", el: selEl, idx: bestV, moved: false, undoPushed: false };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+              window.addEventListener("pointercancel", onUp);
+              planRedraw2D(depot, plan, floor);
+              return;
+            }
+            var bestE = -1, bestEd = Infinity;
+            selEl.points.forEach(function(q, i){
+              var r = selEl.points[(i + 1) % selEl.points.length];
+              var dd = Math.hypot((q[0] + r[0]) / 2 - lp[0], (q[1] + r[1]) / 2 - lp[1]);
+              if (dd < bestEd){ bestEd = dd; bestE = i; }
+            });
+            if (bestE >= 0 && bestEd <= tol && selEl.points.length < 60){
+              evt.preventDefault();
+              pushUndo("Plan du dépôt : coin ajouté");
+              var a = selEl.points[bestE], b = selEl.points[(bestE + 1) % selEl.points.length];
+              var pts = selEl.points.slice();
+              pts.splice(bestE + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+              planSetLocalPoints(selEl, pts);
+              planUI.selVertex = bestE + 1;
+              drag = { kind: "vertex", el: selEl, idx: bestE + 1, moved: true, undoPushed: true };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+              window.addEventListener("pointercancel", onUp);
+              planRedraw2D(depot, plan, floor);
+              return;
+            }
+          }
+          var resizeId = evt.target.getAttribute && evt.target.getAttribute("data-plan-resize");
           /* Sélection géométrique : le plus petit élément sous le clic gagne,
              zones et allées seulement si rien d'autre n'est touché — une pile
              posée dans une zone reste donc cliquable, et un poteau de 0,4 m
-             a une zone de clic minimale. */
+             a une zone de clic minimale. Polygones : intérieur ou bord. */
           var g = null, bestScore = null;
           planVisibleElements(plan, floor.id).forEach(function(el){
-            var rad = -el.rot * Math.PI / 180;
-            var lx = (p.x - el.x) * Math.cos(rad) - (p.y - el.y) * Math.sin(rad);
-            var ly = (p.x - el.x) * Math.sin(rad) + (p.y - el.y) * Math.cos(rad);
-            if (Math.abs(lx) <= Math.max(el.w / 2, 1.2) && Math.abs(ly) <= Math.max(el.d / 2, 1.2)){
+            var tolEl = (el.type === "cloison" || el.type === "porte") ? 1.2 : 0.6;
+            if (planElContains(el, p.x, p.y, tolEl) ||
+                (!planIsPoly(el) && Math.abs(planLocalPoint(el, p.x, p.y)[0]) <= Math.max(el.w / 2, 1.2) &&
+                 Math.abs(planLocalPoint(el, p.x, p.y)[1]) <= Math.max(el.d / 2, 1.2))){
               var score = ((el.type === "zone" || el.type === "allee") ? 1e6 : 0) +
-                Math.hypot(el.x - p.x, el.y - p.y) * 20 + el.w * el.d;
+                Math.hypot(el.x - p.x, el.y - p.y) * 20 + planElArea(el);
               if (bestScore === null || score < bestScore){ bestScore = score; g = svg.querySelector('[data-plan-el="' + el.id + '"]'); }
             }
           });
@@ -15008,19 +15177,20 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             var rel = planEl(plan, resizeId);
             if (rel){ drag = { kind: "resize", el: rel, moved: false }; pushUndo("Plan du dépôt : redimensionnement"); }
           } else if (g){
-            var el = planEl(plan, g.getAttribute("data-plan-el"));
-            if (el){
-              planUI.selId = el.id;
-              drag = { kind: "move", el: el, dx: el.x - p.x, dy: el.y - p.y, moved: false, undoPushed: false };
+            var el2 = planEl(plan, g.getAttribute("data-plan-el"));
+            if (el2){
+              if (planUI.selId !== el2.id) planUI.selVertex = null;
+              planUI.selId = el2.id;
+              drag = { kind: "move", el: el2, dx: el2.x - p.x, dy: el2.y - p.y, moved: false, undoPushed: false };
               svg.querySelectorAll(".plan-el.sel").forEach(function(n){ n.classList.remove("sel"); });
               g.classList.add("sel");
               planRefreshPanel(depot, plan, floor);
             }
           } else {
-            planUI.selId = null;
-            var view = planUI.view && planUI.view.floorId === floor.id ? planUI.view : { x: -6, y: -6, w: floor.length + 12, floorId: floor.id };
-            planUI.view = view;
-            drag = { kind: "pan", sx: p.x, sy: p.y, vx: view.x, vy: view.y, moved: false };
+            planUI.selId = null; planUI.selVertex = null;
+            var view2 = planUI.view && planUI.view.floorId === floor.id ? planUI.view : { x: -6, y: -6, w: floor.length + 12, floorId: floor.id };
+            planUI.view = view2;
+            drag = { kind: "pan", sx: p.x, sy: p.y, vx: view2.x, vy: view2.y, moved: false };
             svg.querySelectorAll(".plan-el.sel").forEach(function(n){ n.classList.remove("sel"); });
             planRefreshPanel(depot, plan, floor);
           }
@@ -15031,26 +15201,50 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             window.addEventListener("pointercancel", onUp);
           }
         });
+        svg.addEventListener("pointermove", function(evt){
+          if (!planUI.drawing || drag) return;
+          var p = planSvgPoint(svg, evt);
+          var pt = planDrawPoint(planUI.drawing, p, evt.shiftKey);
+          var cur = planUI.drawing.cursor;
+          if (!cur || cur[0] !== pt[0] || cur[1] !== pt[1]){
+            planUI.drawing.cursor = pt;
+            planRedraw2D(depot, plan, floor);
+          }
+        });
         function onMove(evt){
           if (!drag) return;
           var cur = $("planSvg") || svg;
           var p = planSvgPoint(cur, evt);
-          if (drag.kind === "move"){
-            var nx = planSnap(p.x + drag.dx), ny = planSnap(p.y + drag.dy);
-            if (nx !== drag.el.x || ny !== drag.el.y){
+          if (drag.kind === "vertex"){
+            /* glisser en coordonnées absolues du plan : le centre de la
+               boîte bouge pendant le glisser, le repère local dériverait */
+            var ax = planSnap(p.x), ay = planSnap(p.y);
+            var absPts = planAbsPoints(drag.el);
+            var oldAbs = absPts[drag.idx];
+            if (oldAbs && (Math.abs(ax - oldAbs[0]) > 0.01 || Math.abs(ay - oldAbs[1]) > 0.01)){
+              if (!drag.undoPushed){ pushUndo("Plan du dépôt : coin déplacé"); drag.undoPushed = true; }
+              absPts[drag.idx] = [ax, ay];
+              var c0 = { x: drag.el.x, y: drag.el.y, rot: drag.el.rot };
+              var pts = absPts.map(function(q){ return planLocalPoint(c0, q[0], q[1]); });
+              planSetLocalPoints(drag.el, pts);
+              drag.moved = true;
+              planRedraw2D(depot, plan, floor);
+              planSyncPanelPos(drag.el);
+            }
+          } else if (drag.kind === "move"){
+            var mx = planSnap(p.x + drag.dx), my = planSnap(p.y + drag.dy);
+            if (mx !== drag.el.x || my !== drag.el.y){
               if (!drag.undoPushed){ pushUndo("Plan du dépôt : déplacement"); drag.undoPushed = true; }
-              drag.el.x = Math.max(-10, Math.min(floor.length + 10, nx));
-              drag.el.y = Math.max(-10, Math.min(floor.width + 10, ny));
+              drag.el.x = Math.max(-10, Math.min(floor.length + 10, mx));
+              drag.el.y = Math.max(-10, Math.min(floor.width + 10, my));
               drag.moved = true;
               planRedraw2D(depot, plan, floor);
               planSyncPanelPos(drag.el);
             }
           } else if (drag.kind === "resize"){
-            var rad = -drag.el.rot * Math.PI / 180;
-            var lx = (p.x - drag.el.x) * Math.cos(rad) - (p.y - drag.el.y) * Math.sin(rad);
-            var ly = (p.x - drag.el.x) * Math.sin(rad) + (p.y - drag.el.y) * Math.cos(rad);
-            drag.el.w = Math.max(0.5, planSnap(Math.abs(lx) * 2));
-            drag.el.d = Math.max(0.5, planSnap(Math.abs(ly) * 2));
+            var lp2 = planLocalPoint(drag.el, p.x, p.y);
+            drag.el.w = Math.max(0.5, planSnap(Math.abs(lp2[0]) * 2));
+            drag.el.d = Math.max(0.5, planSnap(Math.abs(lp2[1]) * 2));
             drag.moved = true;
             planRedraw2D(depot, plan, floor);
             planSyncPanelPos(drag.el);
@@ -15065,7 +15259,13 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
           window.removeEventListener("pointercancel", onUp);
-          if (drag && drag.moved && drag.kind !== "pan") save();
+          if (drag && drag.moved && drag.kind !== "pan"){
+            save();
+            if (drag.kind === "vertex"){
+              planRefreshPanel(depot, plan, floor);
+              cinqRefresh(depot, plan, floor);
+            }
+          }
           var wasDrag = drag;
           drag = null;
           if (wasDrag && !wasDrag.moved) planRedraw2D(depot, plan, floor);
@@ -15096,8 +15296,14 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         h += '<label>Nom</label><div class="row"><input id="planElName" type="text" value="' + esc(el.name) + '" placeholder="' + esc(t.label) + '"></div>';
         h += '<div class="row"><div><label>X (m)</label><input id="planElX" type="number" step="0.5" value="' + el.x + '"></div>' +
              '<div><label>Y (m)</label><input id="planElY" type="number" step="0.5" value="' + el.y + '"></div></div>';
-        h += '<div class="row"><div><label>Longueur (m)</label><input id="planElW" type="number" step="0.5" min="0.2" value="' + el.w + '"></div>' +
-             '<div><label>Largeur (m)</label><input id="planElD" type="number" step="0.5" min="0.2" value="' + el.d + '"></div></div>';
+        if (planIsPoly(el)){
+          h += '<p class="plan-info">Forme libre — surface : <b>' + fmt(Math.round(planElArea(el) * 10) / 10) + ' m²</b>' +
+            ' · périmètre : ' + fmt(Math.round(planElPerimeter(el) * 10) / 10) + ' m · ' + el.points.length + ' coins' +
+            '<br>Glissez un coin pour le déplacer, cliquez le point vert d\u2019un côté pour ajouter un coin, clic droit sur un coin pour le retirer.</p>';
+        } else {
+          h += '<div class="row"><div><label>Longueur (m)</label><input id="planElW" type="number" step="0.5" min="0.2" value="' + el.w + '"></div>' +
+               '<div><label>Largeur (m)</label><input id="planElD" type="number" step="0.5" min="0.2" value="' + el.d + '"></div></div>';
+        }
         h += '<div class="row"><div><label>Rotation (°)</label><input id="planElRot" type="number" step="15" value="' + el.rot + '"></div>' +
              '<div><label>Étage</label><select id="planElFloor">' + plan.floors.map(function(f){
                return '<option value="' + f.id + '"' + (f.id === el.floorId ? " selected" : "") + '>' + esc(f.name) + '</option>';
@@ -15130,12 +15336,15 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         }
         if (el.type === "zone"){
           var inside = plan.elements.filter(function(p){
-            return p.type === "pile" && p.floorId === el.floorId &&
-              Math.abs(p.x - el.x) <= el.w / 2 && Math.abs(p.y - el.y) <= el.d / 2;
+            return p.type === "pile" && p.floorId === el.floorId && planElContains(el, p.x, p.y, 0);
           });
           var tot = 0;
           inside.forEach(function(p){ var s = planPileStock(depot, p); if (s) tot += Math.max(0, s.qty); });
           h += '<p class="plan-info">' + inside.length + ' pile(s) dans la zone — stock total lié : <b>' + fmt(tot) + ' unités</b></p>';
+        }
+        if (PLAN_POLY_TYPES[el.type]){
+          h += '<div class="row"><button type="button" class="btn" id="planElShape">' +
+            (planIsPoly(el) ? "Revenir au rectangle" : "Convertir en forme libre") + '</button></div>';
         }
         h += '<div class="row"><button type="button" class="btn" id="planElDup">Dupliquer</button>' +
              '<button type="button" class="btn plan-danger" id="planElDel">Supprimer</button></div>';
@@ -15207,6 +15416,16 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           plan.elements.push(copy);
           planUI.selId = copy.id;
           planAfterEdit(depot, plan, floor);
+        });
+        var shapeBtn = $("planElShape");
+        if (shapeBtn) shapeBtn.addEventListener("click", function(){
+          pushUndo(planIsPoly(el) ? "Plan du dépôt : retour au rectangle" : "Plan du dépôt : conversion en forme libre");
+          if (planIsPoly(el)){ delete el.points; planUI.selVertex = null; }
+          else el.points = [[-el.w / 2, -el.d / 2], [el.w / 2, -el.d / 2], [el.w / 2, el.d / 2], [-el.w / 2, el.d / 2]];
+          planAfterEdit(depot, plan, floor);
+          toast(planIsPoly(el)
+            ? "Forme libre : glissez les coins, cliquez un côté pour ajouter un coin."
+            : "Élément revenu au rectangle (boîte englobante conservée).");
         });
         ["planElDel", "planElDelTop"].forEach(function(id){
           var del = $(id);
@@ -15318,7 +15537,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             }).join(" ");
           } else status = '<span class="plan-badge">Non placé</span>';
           rows.push('<div class="plan-prod-row" data-prod-row="' + esc(k) + '">' +
-            '<span class="ic">' + productIconInline(productIconFor(k, p.designation).icon, 34, "#132a3e") + '</span>' +
+            '<span class="ic">' + productIconInline(productIconFor(k, p.designation).icon, 34, productIconInk()) + '</span>' +
             '<div class="tx"><div class="cd">' + esc(p.code) + '</div><div class="ds">' + esc(p.designation || "") + '</div>' +
             '<div class="st">Stock : <b>' + fmt(qty) + '</b> ' + status + '</div></div>' +
             '<div class="acts"><button type="button" data-prod-place="' + esc(k) + '">' + (piles.length ? "+ Pile" : "Placer") + '</button>' +
@@ -15370,6 +15589,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             var k = placeBtn.getAttribute("data-prod-place");
             var p = planStockMap(depot)[k];
             if (!p) return;
+            planUI.drawing = null;
             planUI.placing = { key: k, code: p.code, designation: p.designation || "" };
             if (planUI.mode !== "2d"){ planUI.mode = "2d"; planDispose3D(); render(); }
             else planRefreshSelBar(depot, plan, floor);
@@ -15410,6 +15630,18 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       }
       /* Barre de sélection visible au-dessus du plan : Supprimer toujours sous les yeux */
       function planSelBarHTML(depot, plan, floor){
+        if (planUI.drawing){
+          var dr = planUI.drawing;
+          var surfTxt = dr.points.length >= 3
+            ? " — surface : <b>" + fmt(Math.round(planPolyAreaPts(dr.points) * 10) / 10) + " m²</b>" : "";
+          return '<span>Forme libre — <b>' + esc(PLAN_TYPES[dr.type].label) + '</b> : cliquez chaque coin (' +
+            dr.points.length + ' point(s))' + surfTxt + '</span><span class="sp"></span>' +
+            '<label style="display:inline-flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="planDrawRight"' +
+            (planUI.rightAngles ? " checked" : "") + ' style="width:auto;min-height:0"> Angles droits</label>' +
+            (dr.points.length ? '<button type="button" class="btn" id="planDrawUndoPt">Retirer le dernier point</button>' : '') +
+            '<button type="button" class="btn primary" id="planDrawFinish"' + (dr.points.length < 3 ? " disabled" : "") + '>Terminer</button>' +
+            '<button type="button" class="btn" id="planDrawCancel">Annuler</button>';
+        }
         if (planUI.placing){
           return '<span>Placement de <b>' + esc(planUI.placing.code) + '</b> : cliquez l\u2019endroit exact sur le plan (' + esc(floor.name) + ')</span><span class="sp"></span>' +
             '<button type="button" class="btn" id="planPlaceCancel">Annuler</button>';
@@ -15426,6 +15658,13 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         bar.innerHTML = planSelBarHTML(depot, plan, floor);
         bar.classList.toggle("show", !!bar.innerHTML);
         var del = $("planSelDel"), dup = $("planSelDup"), cancel = $("planPlaceCancel");
+        var dFin = $("planDrawFinish"), dCan = $("planDrawCancel"), dUndo = $("planDrawUndoPt"), dRight = $("planDrawRight");
+        if (dFin) dFin.addEventListener("click", function(){ planFinishDrawing(depot, plan, floor); });
+        if (dCan) dCan.addEventListener("click", function(){ planCancelDrawing(depot, plan, floor); });
+        if (dUndo) dUndo.addEventListener("click", function(){
+          if (planUI.drawing){ planUI.drawing.points.pop(); planRedraw2D(depot, plan, floor); planRefreshSelBar(depot, plan, floor); }
+        });
+        if (dRight) dRight.addEventListener("change", function(){ planUI.rightAngles = this.checked; });
         if (del) del.addEventListener("click", function(){
           var el = planUI.selId ? planEl(plan, planUI.selId) : null;
           planDeleteElement(depot, plan, floor, el);
@@ -15506,14 +15745,23 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var violations = [];
         plan.elements.forEach(function(e){
           var f = planFloor(plan, e.floorId);
-          if (e.type === "allee" && Math.min(e.w, e.d) < cfg.alleeMin)
-            violations.push({ el: e, txt: "Allée « " + (e.name || "Allée") + " » : " + fmt(Math.min(e.w, e.d)) + " m < " + fmt(cfg.alleeMin) + " m (" + f.name + ")" });
-          if (e.type !== "allee" && (e.x - e.w / 2 < -0.01 || e.y - e.d / 2 < -0.01 || e.x + e.w / 2 > f.length + 0.01 || e.y + e.d / 2 > f.width + 0.01))
+          var alleeW = planIsPoly(e) ? (planElPerimeter(e) ? 2 * planElArea(e) / planElPerimeter(e) : 0) : Math.min(e.w, e.d);
+          if (e.type === "allee" && alleeW < cfg.alleeMin)
+            violations.push({ el: e, txt: "Allée « " + (e.name || "Allée") + " » : " + fmt(Math.round(alleeW * 10) / 10) + " m < " + fmt(cfg.alleeMin) + " m (" + f.name + ")" });
+          var oob;
+          if (planIsPoly(e)){
+            oob = planAbsPoints(e).some(function(p){
+              return p[0] < -0.01 || p[1] < -0.01 || p[0] > f.length + 0.01 || p[1] > f.width + 0.01;
+            });
+          } else {
+            oob = e.x - e.w / 2 < -0.01 || e.y - e.d / 2 < -0.01 || e.x + e.w / 2 > f.length + 0.01 || e.y + e.d / 2 > f.width + 0.01;
+          }
+          if (e.type !== "allee" && oob)
             violations.push({ el: e, txt: "« " + (e.name || e.code || PLAN_TYPES[e.type].label) + " » dépasse les limites de " + f.name });
         });
         var occupancy = plan.floors.map(function(f){
           var area = 0;
-          plan.elements.forEach(function(e){ if (e.type === "pile" && e.floorId === f.id) area += e.w * e.d; });
+          plan.elements.forEach(function(e){ if (e.type === "pile" && e.floorId === f.id) area += planElArea(e); });
           return { floor: f, pct: f.length * f.width ? area / (f.length * f.width) * 100 : 0 };
         });
         occupancy.forEach(function(o){
@@ -15823,6 +16071,36 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           scene.add(m);
           return m;
         }
+        /* forme libre extrudée à la hauteur de l'élément (Three.js
+           Shape + ExtrudeGeometry). Le plan (x,y) devient (x,z),
+           l'extrusion monte en y depuis yBase. */
+        function extrude(el, h, color, yBase, opts){
+          opts = opts || {};
+          var shape = new THREE.Shape();
+          el.points.forEach(function(p, i){
+            if (i === 0) shape.moveTo(p[0], p[1]); else shape.lineTo(p[0], p[1]);
+          });
+          shape.closePath();
+          var geo = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.05, h), bevelEnabled: false });
+          geo.rotateX(Math.PI / 2);
+          var mat = new THREE.MeshLambertMaterial({
+            color: new THREE.Color(color),
+            transparent: opts.opacity != null && opts.opacity < 1,
+            opacity: opts.opacity != null ? opts.opacity : 1,
+            side: THREE.DoubleSide
+          });
+          var m = new THREE.Mesh(geo, mat);
+          m.position.set(el.x, yBase + Math.max(0.05, h), el.y);
+          if (opts.rotY) m.rotation.y = opts.rotY;
+          if (opts.shrink) m.scale.set(opts.shrink, 1, opts.shrink);
+          if (opts.elId){ m.userData.elId = opts.elId; pickables.push(m); }
+          scene.add(m);
+          return m;
+        }
+        function centroidAbs(el){
+          var c = planPolyCentroid(el.points);
+          return planAbsPoint(el, c[0], c[1]);
+        }
         /* dalles + murs bas translucides */
         plan.floors.forEach(function(f){
           if (planUI.onlyFloor && f.id !== planUI.floorId) return;
@@ -15882,6 +16160,62 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             return;
           }
           if (planUI.onlyFloor && el.floorId !== planUI.floorId) return;
+          if (planIsPoly(el)){
+            var ca = centroidAbs(el);
+            if (el.type === "zone"){
+              extrude(el, 0.12, col, y0, { opacity: 0.3, rotY: rotY, elId: el.id });
+              var pzl = planLabelSprite((el.name || "Zone") + " · " + fmt(Math.round(planElArea(el))) + " m²", 2.6);
+              pzl.position.set(ca[0], y0 + 3.4, ca[1]);
+              scene.add(pzl);
+            } else if (el.type === "allee"){
+              extrude(el, 0.06, col, y0, { opacity: 0.75, rotY: rotY, elId: el.id });
+            } else if (el.type === "cloison"){
+              extrude(el, f.height * 0.82, col, y0, { opacity: 0.92, rotY: rotY, elId: el.id });
+            } else if (el.type === "rayonnage"){
+              var plv = el.levels || 4, plh = Math.min(f.height - 0.4, plv * 1.35);
+              extrude(el, 0.18, "#33566e", y0 + plh - 0.09, { rotY: rotY, elId: el.id });
+              for (var pri = 0; pri < plv; pri++){
+                extrude(el, 1.05, col, y0 + 0.125 + pri * 1.35, { opacity: 0.9, rotY: rotY, elId: el.id, shrink: 0.96 });
+              }
+              planAbsPoints(el).forEach(function(vp){
+                box(0.22, plh, 0.22, "#33566e", vp[0], y0 + plh / 2, vp[1], { elId: el.id });
+              });
+            } else if (el.type === "pile"){
+              var pph = planPileHeight(depot, el);
+              var pbaseY = y0;
+              if (el.support === "palette"){
+                extrude(el, 0.16, "#b07a3f", y0, { rotY: rotY, elId: el.id });
+                pbaseY = y0 + 0.16;
+              }
+              var plevels = el.autoHeight ? Math.max(1, Math.round(pph / 0.9)) : (el.levels || 3);
+              var plvlH = pph / plevels;
+              for (var pli = 0; pli < plevels; pli++){
+                extrude(el, plvlH * 0.94, col, pbaseY + plvlH * pli,
+                  { opacity: found || sel ? 1 : 0.94, rotY: rotY, elId: el.id, shrink: 1 - pli * 0.035 });
+              }
+              if (el.code){
+                /* pictogramme posé à plat sur le dessus de la pile */
+                var ptex = productIconTexture(productIconFor(el.productKey, el.designation).icon, el.code, col);
+                var psize = Math.max(1.6, Math.min(el.w, el.d) * 0.72);
+                var pplane = new THREE.Mesh(
+                  new THREE.PlaneGeometry(psize, psize * 0.75),
+                  new THREE.MeshBasicMaterial({ map: ptex, transparent: true, side: THREE.DoubleSide })
+                );
+                pplane.rotation.set(-Math.PI / 2, 0, el.rot * Math.PI / 180);
+                pplane.position.set(ca[0], pbaseY + pph + 0.04, ca[1]);
+                pplane.userData.elId = el.id;
+                pplane.userData.hasProductIcon = true;
+                pickables.push(pplane);
+                scene.add(pplane);
+              }
+              if (el.code || found || sel){
+                var ppl = planLabelSprite(planElLabel(depot, el), 2.4);
+                ppl.position.set(ca[0], pbaseY + pph + 1.8, ca[1]);
+                scene.add(ppl);
+              }
+            }
+            return;
+          }
           if (el.type === "zone"){
             box(el.w, 0.12, el.d, col, el.x, y0 + 0.06, el.y, { opacity: 0.3, rotY: rotY, elId: el.id });
             var zl = planLabelSprite(el.name || "Zone", 2.6);
@@ -16118,20 +16452,22 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
       /* Texture 3D : pictogramme dessiné sur canvas (Path2D) + code. */
       var planIconTexCache = {};
       function productIconTexture(iconId, code, color){
-        var key = iconId + "|" + code + "|" + color;
+        var dark = isDarkTheme();
+        var key = iconId + "|" + code + "|" + color + "|" + (dark ? "nuit" : "jour");
         if (planIconTexCache[key]) return planIconTexCache[key];
         var c = document.createElement("canvas");
         c.width = 384; c.height = 288;
         var ctx = c.getContext("2d");
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 384, 288);
-        ctx.strokeStyle = color; ctx.lineWidth = 13; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.fillStyle = dark ? "#1d2f42" : "#ffffff"; ctx.fillRect(0, 0, 384, 288);
+        if (dark){ ctx.fillStyle = color; ctx.fillRect(0, 0, 384, 14); }
+        ctx.strokeStyle = dark ? "#e7eff6" : color; ctx.lineWidth = 13; ctx.lineCap = "round"; ctx.lineJoin = "round";
         ctx.save();
         ctx.translate(72, 8); ctx.scale(2.4, 2.4);
         (PRODUCT_ICONS[iconId] || PRODUCT_ICONS.carton).paths.forEach(function(d){
           ctx.stroke(new Path2D(d));
         });
         ctx.restore();
-        ctx.fillStyle = "#10283d";
+        ctx.fillStyle = dark ? "#e7eff6" : "#10283d";
         ctx.font = "700 34px 'Segoe UI', Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(String(code || "").slice(0, 22), 192, 272);
@@ -16150,7 +16486,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         Object.keys(PRODUCT_ICONS).forEach(function(id){
           h += '<button type="button" data-prod-icon="' + id + '" title="' + esc(PRODUCT_ICONS[id].label) + '" aria-label="' + esc(PRODUCT_ICONS[id].label) + '"' +
             ' style="width:46px;height:46px;border-radius:10px;border:2px solid ' + (cur.manual && cur.icon === id ? "var(--green)" : "var(--line)") +
-            ';background:var(--card);cursor:pointer;padding:4px">' + productIconInline(id, 34, "#132a3e") + '</button>';
+            ';background:var(--card);cursor:pointer;padding:4px">' + productIconInline(id, 34, productIconInk()) + '</button>';
         });
         h += '</div></div>';
         return h;
@@ -16192,7 +16528,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var zone = planZoneOf(plan, first);
         var near = planNearestLift(plan, first);
         var st = planPileStock(depot, first);
-        planUI.searchMsg = productIconInline(productIconFor(first.productKey, first.designation).icon, 30, "#008a43") +
+        planUI.searchMsg = productIconInline(productIconFor(first.productKey, first.designation).icon, 30, isDarkTheme() ? "#3ddc97" : "#008a43") +
           (first.loc ? " <b>" + esc(first.loc) + "</b> ·" : "") +
           " <b>" + esc(first.code) + "</b> " + esc(first.designation) +
           " — " + esc(floor.name) + (zone ? ", " + esc(zone.name || "Zone") : "") +
@@ -16282,6 +16618,11 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           Object.keys(PLAN_TYPES).map(function(k){
             return '<button type="button" data-plan-add="' + k + '">' + PLAN_TYPES[k].label + '</button>';
           }).join("") + '</div>' +
+          '<div class="plan-draw"><span>Forme libre — dessiner coin par coin :</span><div class="plan-palette">' +
+          ["zone", "pile", "rayonnage", "cloison", "allee"].map(function(k){
+            return '<button type="button" data-plan-draw="' + k + '">' + PLAN_TYPES[k].label + '</button>';
+          }).join("") + '</div>' +
+          '<p class="plan-info">Forme en L, T, U… : cliquez chaque coin sur le plan, puis « Terminer ». Angles droits activés par défaut (Maj = segment libre).</p></div>' +
           '<div class="row" style="display:flex;gap:8px;margin-top:10px">' +
           '<input id="planGridX" type="number" min="2" step="1" value="10" title="Espacement X (m)" style="width:70px;padding:8px;border:1.5px solid var(--line);border-radius:9px">' +
           '<input id="planGridY" type="number" min="2" step="1" value="10" title="Espacement Y (m)" style="width:70px;padding:8px;border:1.5px solid var(--line);border-radius:9px">' +
@@ -16375,6 +16716,13 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         document.querySelectorAll("[data-plan-add]").forEach(function(b){
           b.addEventListener("click", function(){ planAddElement(depot, plan, floor, b.getAttribute("data-plan-add")); });
         });
+        document.querySelectorAll("[data-plan-draw]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var type = b.getAttribute("data-plan-draw");
+            if (planUI.mode !== "2d"){ planUI.mode = "2d"; planDispose3D(); render(); }
+            planStartDrawing(depot, plan, floor, type);
+          });
+        });
         $("planGridBtn").addEventListener("click", function(){
           var sx = Math.max(2, num($("planGridX").value) || 10);
           var sy = Math.max(2, num($("planGridY").value) || 10);
@@ -16444,12 +16792,22 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           var plan = depot ? planFor(depot.id) : null;
           if (!depot || !plan) return;
           var floor = planFloor(plan, planUI.floorId);
-          if (e.key === "Escape" && planUI.placing){
+          if (e.key === "Escape" && planUI.drawing){
+            planCancelDrawing(depot, plan, floor);
+          } else if (e.key === "Enter" && planUI.drawing && planUI.drawing.points.length >= 3){
+            e.preventDefault();
+            planFinishDrawing(depot, plan, floor);
+          } else if (e.key === "Escape" && planUI.placing){
             planUI.placing = null;
             planRefreshSelBar(depot, plan, floor);
           } else if ((e.key === "Delete" || e.key === "Backspace") && planUI.selId){
             e.preventDefault();
-            planDeleteElement(depot, plan, floor, planEl(plan, planUI.selId));
+            var selEl = planEl(plan, planUI.selId);
+            if (selEl && planIsPoly(selEl) && planUI.selVertex != null){
+              planDeleteVertex(depot, plan, floor, selEl, planUI.selVertex);
+            } else {
+              planDeleteElement(depot, plan, floor, selEl);
+            }
           }
         });
       }
@@ -16612,6 +16970,61 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           timer = setTimeout(injectProductSearch, 60);
         }).observe(document.body, { childList: true, subtree: true });
       })();
+      /* Analyses : écran unique à onglets. Les anciennes vues ana-*
+         restent les moteurs de chaque onglet (calculs inchangés) ;
+         Valeur/Espace n'apparaissent qu'avec des références saisies. */
+      var ANA_TABS = [
+        { view: "ana-production", label: "Production par dépôt" },
+        { view: "ana-transfert", label: "Transfert par dépôt" },
+        { view: "ana-vente", label: "Vente par dépôt" },
+        { view: "ana-expedition", label: "Expedition global" },
+        { view: "ana-departement", label: "Département GDS" },
+        { view: "ana-dormant", label: "Stock dormant" },
+        { view: "ana-abc", label: "Analyse ABC" },
+        { view: "ana-couverture", label: "Couverture de stock" },
+        { view: "ana-reequilibrage", label: "Rééquilibrage entre dépôts" },
+        { view: "ana-retours", label: "Retours / Avoirs" },
+        { view: "ana-fifo", label: "Ancienneté du stock (FIFO)" },
+        { view: "ana-sansvente", label: "Produits sans vente" },
+        { view: "ana-valeur", label: "Valeur du stock", refs: true },
+        { view: "ana-espace", label: "Espace de stockage", refs: true }
+      ];
+      function anaTabsVisible(){
+        var has = typeof hasProductRefs === "function" && hasProductRefs();
+        return ANA_TABS.filter(function(t){ return !t.refs || has; });
+      }
+      function injectAnaTabs(){
+        if (String(ui.view).indexOf("ana-") !== 0) return;
+        var main = $("main");
+        if (!main || main.querySelector(".ana-tabs")) return;
+        var bar = document.createElement("div");
+        bar.className = "ana-tabs";
+        bar.setAttribute("role", "tablist");
+        bar.setAttribute("aria-label", "Analyses");
+        bar.innerHTML = anaTabsVisible().map(function(t){
+          return '<button type="button" role="tab" class="ana-tab' + (ui.view === t.view ? " on" : "") + '" data-anatab="' + t.view + '" aria-selected="' + (ui.view === t.view ? "true" : "false") + '">' + esc(t.label) + '</button>';
+        }).join("");
+        main.insertBefore(bar, main.firstChild);
+        bar.querySelectorAll("[data-anatab]").forEach(function(b){
+          b.addEventListener("click", function(){
+            ui.view = this.getAttribute("data-anatab");
+            ui.anaTab = ui.view;
+            render(); window.scrollTo(0, 0);
+          });
+        });
+        var on = bar.querySelector(".ana-tab.on");
+        if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+      }
+      function bindRefGoButtons(){
+        if (ui.view === "references-produits") return; // déjà liés par l'écran lui-même
+        $("main").querySelectorAll("[data-refgo]").forEach(function(b){
+          b.addEventListener("click", function(){
+            ui.view = this.getAttribute("data-refgo");
+            ui.openOutils = true;
+            render(); window.scrollTo(0, 0);
+          });
+        });
+      }
       function render(){
         /* Un re-rendu détruit une éventuelle surcouche « plein écran » de
            disque (elle vit dans le contenu re-rendu) : ne jamais laisser le
@@ -16663,8 +17076,10 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         else if (ui.view === "ana-espace") renderEspace();
         else if (ui.view === "etiquettes-emplacements") renderEtiquettesEmplacements();
         else if (ui.view === "calcul-camion") renderCalculCamion();
-        else if (ui.view === "assistant") renderAssistant();
+        else if (ui.view === "references-produits") renderReferencesProduits();
         else if (ui.view === "parametres") renderParametres();
+        injectAnaTabs();
+        bindRefGoButtons();
         injectProductSearch();
       }
       $("depotSelect").addEventListener("change", function(){ ui.depotId = this.value; render(); });
@@ -16704,9 +17119,6 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         if (tbWatch) new ResizeObserver(function(){ syncTopbarH(); }).observe(tbWatch);
       }
       $("menuBtn").addEventListener("click", function(){ toggleMobileNav(); });
-      document.addEventListener("keydown", function(e){
-        if (e.key === "Escape"){ var rb = document.getElementById("reunionBox"); if (rb && rb.classList.contains("open")) closeReunion(); }
-      });
       $("sideBackdrop").addEventListener("click", function(){ closeMobileNav(); });
       /* Amorçage des référentiels depuis les lignes déjà présentes (imports antérieurs) */
       (function(){ var refCount = function(){ return DB.refs.chauffeurs.length + DB.refs.produits.length + DB.refs.familles.length + DB.refs.depotNames.length; }; var before = refCount(); dedupeDepotNames(); memorizeAllRefs(); if (refCount() !== before) save(); })();
