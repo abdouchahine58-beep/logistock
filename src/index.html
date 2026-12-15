@@ -17178,20 +17178,45 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         applyShares(items);
         return items;
       }
-      function effStatsHTML(){
-        var postes = effPostes().map(function(p){ return [p.nom, p.n]; });
-        var affs = effAffectations().map(function(a){ return [a.nom, a.n]; });
+      /* Statistiques : calculées sur les employés FILTRÉS (comme les
+         cartes de résumé), affichées AU-DESSUS du tableau avec un titre
+         visible — avant, elles étaient ajoutées après les 98 lignes du
+         tableau, sans défilement ni retour visible : le bouton semblait
+         mort (signalé par San, 2026-12-15). */
+      function effStatsHTML(rows){
+        var head = '<div id="effStats" style="scroll-margin-top:96px"><div class="panel" style="margin-top:14px">' +
+          '<h3 style="margin:0">Statistiques de l\'effectif</h3>' +
+          '<div class="msub" style="margin-top:4px">' + fmt(rows.length) + ' employé(s)' +
+          (effActiveAff() !== "all" ? " — " + esc(effActiveAff()) : " — toutes les affectations") +
+          ((ui.effPoste || "all") !== "all" ? " · " + esc(ui.effPoste) : "") +
+          ' (suit les filtres actifs)</div></div>';
+        if (!rows.length){
+          return head + '<div class="panel" style="margin-top:14px"><div class="empty">' +
+            '<strong>Aucune statistique à afficher</strong>' +
+            '<div style="margin-top:8px">Aucun employé ne correspond aux filtres actifs. ' +
+            'Élargissez les filtres ou importez le fichier Effectif Excel.</div></div></div></div>';
+        }
+        function countPairs(keyFn, sortFn){
+          var m = {};
+          rows.forEach(function(w){ var k = keyFn(w); if (k) m[k] = (m[k] || 0) + 1; });
+          return Object.keys(m).sort(sortFn(m)).map(function(k){ return [k, m[k]]; });
+        }
+        var postes = countPairs(function(w){ return w.poste; },
+          function(m){ return function(a, b){ return m[b] - m[a] || a.localeCompare(b, "fr"); }; });
+        var affs = countPairs(function(w){ return w.affectation; },
+          function(){ return effAffSort; });
         var years = {};
-        effAll().forEach(function(w){ if (w.dateRecrutement) { var y = w.dateRecrutement.slice(0, 4); years[y] = (years[y] || 0) + 1; } });
+        rows.forEach(function(w){ if (w.dateRecrutement) { var y = w.dateRecrutement.slice(0, 4); years[y] = (years[y] || 0) + 1; } });
         var yearPairs = Object.keys(years).sort().map(function(y){ return [y, years[y]]; });
         function block(title, pairs){
           if (!pairs.length) return "";
           return '<div class="panel" style="margin-top:14px"><h3 style="margin:0 0 10px">' + esc(title) + '</h3>' +
             cmpColsHTML(effChartItems(pairs), chartColsStyleFor("analyses")) + '</div>';
         }
-        return block("Répartition par poste", postes) +
+        return head +
+               block("Répartition par poste", postes) +
                block("Répartition par affectation", affs) +
-               block("Recrutements par année", yearPairs);
+               block("Recrutements par année", yearPairs) + '</div>';
       }
       function renderEffectif(){
         var all = effAll();
@@ -17203,12 +17228,13 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           '<input type="file" id="effImportFile" accept=".xlsx,.xls" hidden>' +
           '<button type="button" class="btn" id="effExportBtn">' + ICONS.dl + 'Exporter Excel</button>' +
           '<button type="button" class="btn" id="effPrintBtn">Imprimer</button>' +
-          '<button type="button" class="btn" id="effStatsBtn" aria-pressed="' + (ui.effStats ? "true" : "false") + '">Statistiques</button>' +
+          '<button type="button" class="btn' + (ui.effStats ? " primary" : "") + '" id="effStatsBtn" aria-pressed="' + (ui.effStats ? "true" : "false") + '">' + (ui.effStats ? "Masquer les statistiques" : "Statistiques") + '</button>' +
           '<button type="button" class="btn primary" id="effAddBtn">' + ICONS.plus + 'Ajouter un employé</button>' +
           '</div></div>';
         if (!all.length){
           h += '<div class="panel"><div class="empty"><strong>Aucun employé</strong>' +
             '<div style="margin-top:8px">Importez le fichier Effectif Excel ou ajoutez un employé manuellement.</div></div></div>';
+          if (ui.effStats) h += effStatsHTML([]);
           $("main").innerHTML = h;
           bindEffectifHead();
           return;
@@ -17236,8 +17262,11 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
                 '<span>' + esc(manque.join(" · ")) + ' (' + fmt(s.n) + ' employés)</span></button>';
             }).join("") + '</div>';
         }
+        /* Statistiques au-dessus du tableau : visibles sans faire défiler
+           toute la liste (le bouton fait défiler jusqu'à elles). */
+        if (ui.effStats) h += effStatsHTML(rows);
         /* Filtres */
-        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+        h += '<div class="panel"' + (ui.effStats ? ' style="margin-top:14px"' : '') + '><div class="filters" style="margin-bottom:12px">' +
           '<label>Affectation<select id="effAffSel">' +
           '<option value="all"' + (aff === "all" ? " selected" : "") + '>Toutes les affectations (' + fmt(all.length) + ')</option>' +
           effAffectations().map(function(a){
@@ -17279,7 +17308,6 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
             }).join("") + '</tbody></table></div>';
         }
         h += '</div>';
-        if (ui.effStats) h += effStatsHTML();
         $("main").innerHTML = h;
         bindEffectifHead();
         if (ui.effStats && typeof bindCompareCharts === "function") bindCompareCharts();
@@ -17347,7 +17375,16 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         var pr = $("effPrintBtn");
         if (pr) pr.addEventListener("click", effPrint);
         var st = $("effStatsBtn");
-        if (st) st.addEventListener("click", function(){ ui.effStats = !ui.effStats; render(); });
+        if (st) st.addEventListener("click", function(){
+          ui.effStats = !ui.effStats;
+          render();
+          if (ui.effStats){
+            var bloc = $("effStats");
+            if (bloc && bloc.scrollIntoView) bloc.scrollIntoView({ block: "start", behavior: "smooth" });
+            toast(effAll().length ? "Statistiques de l'effectif affichées ci-dessous." :
+              "Aucune statistique : importez d'abord le fichier Effectif Excel.");
+          }
+        });
       }
       function effDatalistsHTML(){
         return '<datalist id="effPostesList">' + effPostes().map(function(p){ return '<option value="' + esc(p.nom) + '">'; }).join("") + '</datalist>' +
