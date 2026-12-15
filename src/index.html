@@ -1578,6 +1578,54 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       .bt-rot{grid-column:span 2}
       @media (max-width:1100px){ .ds-bento{grid-template-columns:repeat(2,1fr)} .bt-alerts{grid-row:auto} .bt-rot{grid-column:span 2} }
       @media (max-width:560px){ .ds-bento{grid-template-columns:1fr} .bt-ventes,.bt-rot{grid-column:span 1} }
+      /* 11 · Entrepôt moderne : bandeau illustré, cartes colorées, courbe + anneau, top produits + indicateurs */
+      .ds-wh-head{position:relative;overflow:hidden;background:linear-gradient(100deg,#ffffff 42%,#dcebf7 68%,#b9d4ec);border-radius:14px;box-shadow:var(--shadow);padding:20px 24px;margin-bottom:14px;min-height:104px}
+      .ds-wh-head .wh-art{position:absolute;right:0;top:0;bottom:0;width:62%;pointer-events:none}
+      .ds-wh-head .wh-art svg{width:100%;height:100%;display:block}
+      .ds-wh-head h3{position:relative;font-size:27px;font-weight:800;color:#12283f;margin:0;line-height:1.15}
+      .ds-wh-head h3 .wh-title-blue{color:#1f7ae0;display:block}
+      .ds-wh-head .wh-sub{position:relative;color:#4c647c;font-size:14.5px;font-style:italic;margin-top:5px}
+      .ds-wh-head .wh-period{position:absolute;right:16px;top:14px;background:#fff;border:1px solid #cfdeec;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;color:#12283f;box-shadow:0 2px 8px rgba(18,40,63,.12)}
+      html[data-theme="dark"] .ds-wh-head{background:linear-gradient(100deg,#16283c 42%,#1d3a57 68%,#274b70)}
+      html[data-theme="dark"] .ds-wh-head h3{color:#eef5fb}
+      html[data-theme="dark"] .ds-wh-head .wh-sub{color:#b7cbde}
+      html[data-theme="dark"] .ds-wh-head .wh-period{background:#16283c;border-color:#33506b;color:#eef5fb}
+      .ds-wh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+      .wh-kpi{border-radius:12px;color:#fff;padding:16px 18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center;min-width:0}
+      .wh-kpi .wh-ic{flex:0 0 auto;opacity:.95}
+      .wh-kpi .wh-ic svg{width:40px;height:40px;display:block}
+      .wh-kpi .wh-lbl{font-size:13.5px;font-weight:600;opacity:.95}
+      .wh-kpi .wh-val{font-size:33px;font-weight:800;line-height:1.1;white-space:nowrap}
+      .wh-kpi .delta{color:rgba(255,255,255,.9);font-size:12.5px}
+      .wh-kpi .delta.up,.wh-kpi .delta.down{color:#fff;font-weight:700}
+      .wh-kpi .wh-sub2{font-size:12.5px;font-weight:700;opacity:.95;line-height:1.45}
+      .wh-blue{background:linear-gradient(120deg,#1f7ae0,#155fb4)}
+      .wh-green{background:linear-gradient(120deg,#0e9f6e,#0b7d57)}
+      .wh-purple{background:linear-gradient(120deg,#7b3fe4,#5f2bb8)}
+      .wh-orange{background:linear-gradient(120deg,#f59a1d,#dd7f1f)}
+      .ds-wh-mid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
+      .ds-wh-bot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-bottom:16px;align-items:stretch}
+      .ds-wh .panel{margin-bottom:0}
+      .wh-card-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:#12283f;margin-bottom:10px}
+      html[data-theme="dark"] .wh-card-h{color:var(--ink)}
+      .wh-card-h .wh-badge{margin-left:auto;background:#1f7ae0;color:#fff;border-radius:7px;padding:2px 10px;font-size:13px;font-weight:800}
+      .wh-donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+      .wh-donut .donut-legend{flex:1;min-width:150px}
+      .wh-table{width:100%;border-collapse:collapse;font-size:13.5px}
+      .wh-table th,.wh-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+      .wh-table th:first-child,.wh-table td:first-child{text-align:left;white-space:normal}
+      .wh-table thead th{color:var(--muted);font-size:12.5px}
+      .wh-pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:800;color:#fff}
+      .wh-pill.ok{background:#0e9f6e}.wh-pill.warn{background:#f59a1d}.wh-pill.bad{background:#d64545}
+      .wh-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+      .wh-strip .ws-ic svg{width:22px;height:22px}
+      .wh-strip .ws-v{font-size:23px;font-weight:800;color:#0a1f33;line-height:1.15}
+      html[data-theme="dark"] .wh-strip .ws-v{color:var(--ink)}
+      .wh-strip .ws-l{font-size:12px;color:var(--muted);font-weight:600;line-height:1.3}
+      .wh-strip .ws-s{font-size:11.5px;font-weight:700;color:var(--green-d)}
+      html[data-theme="dark"] .wh-strip .ws-s{color:#3ddc97}
+      @media (max-width:1100px){ .ds-wh-kpis{grid-template-columns:1fr 1fr} .ds-wh-mid,.ds-wh-bot{grid-template-columns:1fr} }
+      @media (max-width:560px){ .ds-wh-kpis{grid-template-columns:1fr} .wh-strip{grid-template-columns:1fr 1fr} .ds-wh-head h3{font-size:22px} .ds-wh-head .wh-art{opacity:.45;width:70%} .ds-wh-head .wh-period{position:relative;right:auto;top:auto;display:inline-block;margin-top:10px} }
 
       /* ================= Plan du dépôt (2D / 3D) ================= */
       .plan-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -2139,7 +2187,8 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         { id: "sombre",   name: "Sombre élégant",      desc: "Zone du tableau de bord entièrement sombre — chiffres lumineux et grand graphique d\u2019activité du mois — quel que soit le thème jour/nuit de l\u2019application. Reposant pour les yeux en usage prolongé ou en faible lumière." },
         { id: "bandeau",  name: "Bandeau supérieur",   desc: "Bandeau vert en haut de page : les ventes de la période en très grand, les autres indicateurs à côté, puis alertes, dernières opérations et graphique des ventes du mois. Pour mettre les ventes au premier plan." },
         { id: "colorees", name: "Cartes colorées",     desc: "Chaque indicateur dans une carte entièrement colorée (vert, bleu, turquoise, orange, violet) avec texte blanc et rotations 10T/20T détaillées. Le plus rapide à distinguer d\u2019un coup d\u2019œil." },
-        { id: "bento",    name: "Bento",               desc: "Mosaïque de tuiles de tailles différentes : grande tuile Ventes avec son graphique quotidien, tuiles moyennes pour les autres indicateurs, rotations 10T/20T, alertes en tuile latérale et dernières opérations en bas. Moderne et dense sans être chargé." }
+        { id: "bento",    name: "Bento",               desc: "Mosaïque de tuiles de tailles différentes : grande tuile Ventes avec son graphique quotidien, tuiles moyennes pour les autres indicateurs, rotations 10T/20T, alertes en tuile latérale et dernières opérations en bas. Moderne et dense sans être chargé." },
+        { id: "entrepot", name: "Entrepôt moderne",    desc: "Bandeau d\u2019en-tête illustré, quatre grandes cartes colorées (bleu, vert, violet, orange), courbe de tendance des mouvements, anneau de répartition, top produits avec état du stock et bande d\u2019indicateurs. Le design tableau de bord d\u2019entrepôt, avec vos chiffres réels." }
       ];
       var DASH_STYLE_IDS = DASH_STYLES.map(function(s){ return s.id; });
       function normalizeDashStyle(s){ return DASH_STYLE_IDS.indexOf(s) !== -1 ? s : "actuel"; }
@@ -4141,6 +4190,214 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           bt += btile("Transferts sortants (" + ctx.rngLbl + ")", c.sortants, pctVsHTML(c.sortants, p.sortants, ctx.vsLbl), "", "", "transfert");
           bt += btile("Rotations (" + ctx.rngLbl + ")", c.rot, pctVsHTML(c.rot, p.rot, ctx.vsLbl), rotLinesHTML(c.rotCamion), "bt-rot", "transfert");
           return banner + '<div class="ds-bento">' + bt + '</div>' + lastOpsHTML();
+        }
+        if (style === "entrepot"){
+          /* ===== 11 · Entrepôt moderne — réplique du design de référence :
+             bandeau illustré, 4 cartes colorées, courbe + anneau,
+             top produits + bande d'indicateurs. Données réelles du
+             contexte partagé, aucune valeur inventée. ===== */
+          var selD = selDepotObj();
+          var depotLbl = selD ? depotLabel(selD.nom) : "Tous les dépôts";
+          var periodLbl = ctx.rng === "mois" ? monthLbl : (ctx.rng === "7jours" ? "7 derniers jours" : "Jour : " + fmtDateFr(ui.date));
+          /* Illustration SVG d'allée d'entrepôt (rayonnages en perspective,
+             cartons, sol) — remplace la photo, hors-ligne oblige. */
+          function rackWall(x, y, w, hgt, skew){
+            var g = '<g transform="translate(' + x + ',' + y + ') skewY(' + skew + ')">';
+            var cols = ["#c98a4b", "#b97a3e", "#d9a05c", "#a96f35", "#e0aa68", "#c07f42"];
+            var rows = 4, rh = hgt / rows;
+            for (var lv = 0; lv < rows; lv++){
+              var by = lv * rh;
+              g += '<rect x="0" y="' + (by + rh - 6) + '" width="' + w + '" height="6" fill="#2c5f8a"/>';
+              var bx = 8;
+              var bi = 0;
+              while (bx < w - 30){
+                var bw = 30 + ((bi * 11 + lv * 17) % 22);
+                var bh = rh - 12 - ((bi + lv) % 3) * 3;
+                g += '<rect x="' + bx + '" y="' + (by + rh - 6 - bh) + '" width="' + bw + '" height="' + bh + '" rx="1.5" fill="' + cols[(bi + lv * 2) % 6] + '" stroke="#7d5226" stroke-width="0.8"/>' +
+                     '<line x1="' + (bx + bw / 2) + '" y1="' + (by + rh - 6 - bh) + '" x2="' + (bx + bw / 2) + '" y2="' + (by + rh - 6) + '" stroke="#7d5226" stroke-width="0.6" opacity="0.55"/>';
+                bx += bw + 7; bi++;
+              }
+            }
+            for (var px = 0; px <= w; px += w / 4) g += '<rect x="' + Math.min(px, w - 7) + '" y="-4" width="7" height="' + (hgt + 4) + '" fill="#e07b24"/>';
+            return g + '</g>';
+          }
+          var whArt = '<svg viewBox="0 0 640 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+            '<defs><linearGradient id="whSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe4f6"/><stop offset="1" stop-color="#8fb6d9"/></linearGradient>' +
+            '<linearGradient id="whFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.97"/><stop offset="0.30" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.52" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>' +
+            '<rect width="640" height="180" fill="url(#whSky)"/>' +
+            '<polygon points="0,180 640,180 470,128 210,128" fill="#6d879e"/>' +
+            '<polygon points="318,180 352,180 342,128 330,128" fill="#87a5bb"/>' +
+            rackWall(150, 34, 215, 96, 5) +
+            rackWall(392, 8, 248, 128, -2) +
+            '<rect width="640" height="180" fill="url(#whFade)"/></svg>';
+          var head = '<div class="ds-wh-head"><div class="wh-art">' + whArt + '</div>' +
+            '<h3>Gestion d’entrepôt<span class="wh-title-blue">Tableau de bord</span></h3>' +
+            '<div class="wh-sub">' + esc(depotLbl) + ' — ' + esc(periodLbl) + ' • chiffres réels de vos rapports</div>' +
+            '<span class="wh-period">▦ ' + esc(periodLbl) + '</span></div>';
+          function whCard(cls, icon, lbl, val, delta, sub, drill){
+            return '<div class="wh-kpi ' + cls + '"' + (drill ? drillAttrs(drill) : "") + '><span class="wh-ic">' + icon.replace(/FILL/g, "#ffffff") + '</span>' +
+              '<span><span class="wh-lbl">' + esc(lbl) + '</span><div class="wh-val">' + fmt(val) + '</div>' +
+              (delta ? delta.replace('class="delta up">', 'class="delta up">▲ ').replace('class="delta down">', 'class="delta down">▼ ') : "") + (sub || "") + '</span></div>';
+          }
+          var trTot = c.entrants + c.sortants, trTotP = p.entrants + p.sortants;
+          var kpis = '<div class="ds-wh-kpis">';
+          if (ctx.showReception){
+            kpis += whCard("wh-blue", KPI_ICONS.box, "Production (" + ctx.rngLbl + ")", c.rec, pctVsHTML(c.rec, p.rec, ctx.vsLbl), "", "production");
+            kpis += whCard("wh-green", KPI_ICONS.rot, "Transferts (" + ctx.rngLbl + ")", trTot, pctVsHTML(trTot, trTotP, ctx.vsLbl),
+              '<div class="wh-sub2">Entrants : ' + fmt(c.entrants) + '<br>Sortants : ' + fmt(c.sortants) + '</div>', "transfert");
+          } else {
+            kpis += whCard("wh-blue", KPI_ICONS.down, "Transferts entrants (" + ctx.rngLbl + ")", c.entrants, pctVsHTML(c.entrants, p.entrants, ctx.vsLbl), "", "transfert");
+            kpis += whCard("wh-green", KPI_ICONS.up, "Transferts sortants (" + ctx.rngLbl + ")", c.sortants, pctVsHTML(c.sortants, p.sortants, ctx.vsLbl), "", "transfert");
+          }
+          kpis += whCard("wh-purple", KPI_ICONS.cart, "Ventes / Expéditions (" + ctx.rngLbl + ")", c.ventes, pctVsHTML(c.ventes, p.ventes, ctx.vsLbl), "", "vente");
+          kpis += whCard("wh-orange", KPI_ICONS.truck, "Rotations (" + ctx.rngLbl + ")", c.rot, pctVsHTML(c.rot, p.rot, ctx.vsLbl),
+            '<div class="wh-sub2">10T : ' + fmt(c.rotCamion["10T"]) + ' &nbsp;•&nbsp; 20T : ' + fmt(c.rotCamion["20T"]) + '</div>', "transfert");
+          kpis += '</div>';
+          /* Courbe de tendance : activité totale par jour du mois affiché */
+          var trend = daily.rec.map(function(v, i){ return v + daily.entrants[i] + daily.sortants[i] + daily.ventes[i]; });
+          var tMax = Math.max.apply(null, trend.concat([1]));
+          var tLast = 0; trend.forEach(function(v){ if (v > 0) tLast = v; });
+          var TW = 640, TH = 210, TPL = 46, TPR = 14, TPT = 14, TPB = 28;
+          function TX(i){ return TPL + i * (TW - TPL - TPR) / Math.max(1, trend.length - 1); }
+          function TY(v){ return TPT + (TH - TPT - TPB) * (1 - v / tMax); }
+          var tGrid = "";
+          [0, 0.25, 0.5, 0.75, 1].forEach(function(f){
+            var y = TY(tMax * f);
+            tGrid += '<line x1="' + TPL + '" y1="' + y + '" x2="' + (TW - TPR) + '" y2="' + y + '" stroke="#e3ecf4" stroke-width="1"/>' +
+              '<text x="' + (TPL - 6) + '" y="' + (y + 4) + '" font-size="11" fill="#8aa0b4" text-anchor="end">' + fmt(Math.round(tMax * f)) + '</text>';
+          });
+          var tPts = trend.map(function(v, i){ return TX(i).toFixed(1) + "," + TY(v).toFixed(1); }).join(" ");
+          var tArea = TPL + "," + (TH - TPB) + " " + tPts + " " + TX(trend.length - 1).toFixed(1) + "," + (TH - TPB);
+          var tDots = trend.map(function(v, i){
+            return v > 0 ? '<circle cx="' + TX(i) + '" cy="' + TY(v) + '" r="3.6" fill="#1f7ae0" stroke="#fff" stroke-width="1.8"><title>' + (i + 1) + ' ' + MOIS_FR[+ui.month.split("-")[1] - 1] + ' : ' + fmt(v) + '</title></circle>' : "";
+          }).join("");
+          var tLbl = "";
+          for (var td = 1; td <= trend.length; td += 5) tLbl += '<text x="' + TX(td - 1) + '" y="' + (TH - 8) + '" font-size="11" fill="#8aa0b4" text-anchor="middle">' + td + ' ' + MOIS_FR[+ui.month.split("-")[1] - 1] + '</text>';
+          var trendCard = '<div class="panel"><div class="wh-card-h">▥ Tendance des mouvements — ' + esc(monthLbl) +
+            '<span class="wh-badge">' + fmt(tLast) + '</span></div>' +
+            (trend.some(function(v){ return v > 0; })
+              ? '<svg viewBox="0 0 ' + TW + ' ' + TH + '" style="width:100%;height:auto" role="img" aria-label="Tendance des mouvements du mois">' + tGrid +
+                '<polygon points="' + tArea + '" fill="rgba(31,122,224,.14)"/><polyline points="' + tPts + '" fill="none" stroke="#1f7ae0" stroke-width="2.6"/>' + tDots + tLbl + '</svg>'
+              : '<div class="empty"><strong>Aucun mouvement journalier ce mois-ci</strong></div>') + '</div>';
+          /* Anneau : répartition de l'activité du mois par dépôt ;
+             dépôt unique/sélectionné : par famille (ventes du mois). */
+          var donutTitle, slices = [];
+          var WH_COLS = ["#1f7ae0", "#f59a1d", "#0e9f6e", "#7b3fe4", "#0e7c86", "#d64545"];
+          if (!selD && DB.depots.length > 1){
+            donutTitle = "Activité par dépôt — " + monthLbl;
+            var trM = monthRowsAll("transfert", ui.month), veM = monthRowsAll("vente", ui.month);
+            slices = DB.depots.map(function(d){
+              var st = strictDepotTotals(trM, veM, d);
+              var prod = DB.rows.journalier.production.filter(function(r){ return r.depotId === d.id && rowInMonth(r, ui.month); })
+                .reduce(function(a, r){ return a + num(r.reception); }, 0);
+              return { lbl: depotLabel(d.nom), val: prod + st.entrants + st.sortants + st.ventes };
+            }).filter(function(x){ return x.val > 0; }).sort(function(a, b){ return b.val - a.val; });
+          } else {
+            donutTitle = "Ventes par famille — " + monthLbl;
+            var famByCode = {};
+            (DB.refs.produits || []).forEach(function(pr){ if (pr.famille) famByCode[ficheCodeKey(pr.code)] = pr.famille; });
+            var famMap = {};
+            monthRowsAll("vente", ui.month).forEach(function(r){
+              if (selD && !sameDepotName(r.depot, selD.nom)) return;
+              var f = String(r.famille || "").trim() || famByCode[ficheCodeKey(r.code)] || "Sans famille";
+              famMap[f] = (famMap[f] || 0) + num(r.qteLivrer);
+            });
+            slices = Object.keys(famMap).map(function(k){ return { lbl: k, val: famMap[k] }; })
+              .filter(function(x){ return x.val > 0; }).sort(function(a, b){ return b.val - a.val; });
+          }
+          if (slices.length > 4){
+            var rest = slices.slice(4).reduce(function(a, x){ return a + x.val; }, 0);
+            slices = slices.slice(0, 4); if (rest > 0) slices.push({ lbl: "Autres", val: rest });
+          }
+          var dTot = slices.reduce(function(a, x){ return a + x.val; }, 0);
+          var donutCard;
+          if (!dTot){
+            donutCard = '<div class="panel"><div class="wh-card-h">◔ ' + esc(donutTitle) + '</div><div class="empty"><strong>Aucune donnée sur le mois affiché</strong></div></div>';
+          } else {
+            var DC = 2 * Math.PI * 60, acc = 0, arcs = "", legend = "";
+            slices.forEach(function(x, i){
+              var frac = x.val / dTot, pct = Math.round(frac * 100);
+              arcs += '<circle cx="80" cy="80" r="60" fill="none" stroke="' + WH_COLS[i % WH_COLS.length] + '" stroke-width="30" ' +
+                'stroke-dasharray="' + (frac * DC).toFixed(1) + ' ' + DC.toFixed(1) + '" stroke-dashoffset="' + (-acc * DC).toFixed(1) + '" transform="rotate(-90 80 80)">' +
+                '<title>' + esc(x.lbl) + ' : ' + fmt(x.val) + ' (' + pct + '%)</title></circle>';
+              acc += frac;
+              legend += '<div class="dl-row"><span class="dl-sw" style="background:' + WH_COLS[i % WH_COLS.length] + '"></span><span>' + esc(x.lbl) + '</span><span class="dl-pct" style="color:' + WH_COLS[i % WH_COLS.length] + '">' + pct + '%</span></div>';
+            });
+            donutCard = '<div class="panel"><div class="wh-card-h">◔ ' + esc(donutTitle) + '</div><div class="wh-donut">' +
+              '<svg viewBox="0 0 160 160" width="168" height="168" role="img" aria-label="' + esc(donutTitle) + '">' + arcs +
+              '<text x="80" y="78" text-anchor="middle" font-size="20" font-weight="800" class="donut-total">100%</text>' +
+              '<text x="80" y="97" text-anchor="middle" font-size="11.5" class="donut-sub">Total : ' + fmt(dTot) + '</text></svg>' +
+              '<div class="donut-legend">' + legend + '</div></div></div>';
+          }
+          /* Top produits : sorties du mois (ventes + transferts sortants),
+             stock réel/calculé et état selon seuil existant. */
+          var outMap = {}, outOrder = [];
+          function addOut(code, des, q){
+            var k = ficheCodeKey(code); if (!k || !(q > 0)) return;
+            if (!outMap[k]){ outMap[k] = { key: k, code: String(code || "").trim(), des: String(des || ""), qty: 0 }; outOrder.push(k); }
+            outMap[k].qty += q; if (!outMap[k].des && des) outMap[k].des = String(des);
+          }
+          monthRowsAll("vente", ui.month).forEach(function(r){
+            if (selD && !sameDepotName(r.depot, selD.nom)) return;
+            addOut(r.code, r.designation, num(r.qteLivrer));
+          });
+          monthRowsAll("transfert", ui.month).forEach(function(r){
+            if (selD && !sameDepotName(r.emetteur, selD.nom)) return;
+            addOut(r.code, r.designation, num(r.reception));
+          });
+          var stockByKey = {}, seuilByKey = {};
+          (selD ? [selD] : DB.depots).forEach(function(d){
+            ficheData(d).forEach(function(pr){
+              stockByKey[pr.key] = (stockByKey[pr.key] || 0) + stockBaseOf(pr);
+              var sv = seuilFor(d.id, pr.key);
+              if (sv != null) seuilByKey[pr.key] = (seuilByKey[pr.key] || 0) + sv;
+            });
+          });
+          var topList = outOrder.map(function(k){ return outMap[k]; }).sort(function(a, b){ return b.qty - a.qty; }).slice(0, 5);
+          var topCard = '<div class="panel"><div class="wh-card-h">▦ Top produits — sorties de ' + esc(monthLbl) + '</div>';
+          if (!topList.length){
+            topCard += '<div class="empty"><strong>Aucune sortie ce mois-ci</strong></div>';
+          } else {
+            topCard += '<div class="tbl-wrap"><table class="wh-table"><thead><tr><th>Produit</th><th>Sorties</th><th>Stock</th><th>Seuil</th><th>État</th></tr></thead><tbody>' +
+              topList.map(function(x){
+                var stk = stockByKey[x.key], sv = seuilByKey[x.key];
+                var pill = (stk != null && stk <= 0) ? '<span class="wh-pill bad">Rupture</span>'
+                  : (sv != null && stk != null && stk < sv) ? '<span class="wh-pill warn">Sous le seuil</span>'
+                  : '<span class="wh-pill ok">OK</span>';
+                return '<tr><td><strong>' + esc(x.code) + '</strong>' + (x.des ? ' — ' + esc(x.des) : '') + '</td><td>' + fmt(x.qty) + '</td><td>' +
+                  (stk != null ? fmt(stk) : "—") + '</td><td>' + (sv != null ? fmt(sv) : "—") + '</td><td>' + pill + '</td></tr>';
+              }).join("") + '</tbody></table></div>';
+          }
+          topCard += '</div>';
+          /* Bande d'indicateurs : 4 chiffres honnêtes des données existantes */
+          var ruptN = (typeof ruptureList === "function") ? ruptureList(selD ? selD.id : null).length : 0;
+          var lowN = (typeof lowStockCount === "function") ? lowStockCount(selD ? selD.id : null) : 0;
+          var retours = monthRowsAll("vente", ui.month).reduce(function(a, r){
+            if (selD && !sameDepotName(r.depot, selD.nom)) return a;
+            var q = num(r.qteLivrer); return a + (q < 0 ? -q : 0);
+          }, 0);
+          var effN = null;
+          if (typeof effAll === "function" && effAll().length){
+            effN = selD ? effAll().filter(function(w){
+              var m = String(w.affectation || "").match(/\d+/);
+              var dm = String(selD.nom || "").match(/\d+/);
+              return m && dm && parseInt(m[0], 10) === parseInt(dm[0], 10);
+            }).length : effAll().length;
+          }
+          function ws(icon, val, lbl, sub){
+            return '<div><div class="ws-ic">' + icon.replace(/FILL/g, "#1f7ae0") + '</div><div class="ws-v">' + fmt(val) + '</div>' +
+              '<div class="ws-l">' + esc(lbl) + '</div>' + (sub ? '<div class="ws-s">' + esc(sub) + '</div>' : "") + '</div>';
+          }
+          var stripCard = '<div class="panel"><div class="wh-card-h">☑ Indicateurs clés</div><div class="wh-strip">' +
+            ws(KPI_ICONS.box, ruptN, "Rupture imminente", "couverture < 3 jours") +
+            ws(KPI_ICONS.down, lowN, "Sous le seuil", "stock minimal") +
+            ws(KPI_ICONS.rot, retours, "Retours / avoirs", monthLbl) +
+            (effN != null ? ws(KPI_ICONS.truck, effN, "Effectif", selD ? depotLbl : "tous sites")
+                          : ws(KPI_ICONS.cal, alertsItems().length, "Alertes en cours", "tableau de bord")) +
+            '</div></div>';
+          return banner + '<div class="ds-wh">' + head + alertsHTML() + kpis +
+            '<div class="ds-wh-mid">' + trendCard + donutCard + '</div>' +
+            '<div class="ds-wh-bot">' + topCard + stripCard + '</div></div>' + lastOpsHTML();
         }
         /* Repli : style inconnu → disposition Actuel */
         return banner + dashKpisHTML(ctx) + lastOpsHTML();
@@ -9469,6 +9726,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         if (id === "sombre") return '<div class="dash-mini dm-dark" style="grid-template-columns:repeat(5,1fr);grid-template-rows:11px 1fr">' + B("g") + B("g") + B("n") + B("n") + B("v") + B("", "grid-column:1/-1") + '</div>';
         if (id === "bandeau") return '<div class="dash-mini" style="grid-template-columns:repeat(3,1fr);grid-template-rows:24px 1fr">' + B("g", "grid-column:1/-1") + B("w") + B("w") + B("w") + '</div>';
         if (id === "colorees") return '<div class="dash-mini" style="grid-template-columns:repeat(5,1fr);grid-template-rows:1fr">' + B("g") + B("n") + B("t") + B("o") + B("v") + '</div>';
+        if (id === "entrepot") return '<div class="dash-mini" style="grid-template-columns:repeat(4,1fr);grid-template-rows:16px 15px 1fr 14px">' + B("w", "grid-column:1/-1") + B("n") + B("g") + B("v") + B("o") + B("w", "grid-column:1/3") + '<span class="dm-ring" style="grid-column:3/5;justify-self:center;width:34px"></span>' + B("w", "grid-column:1/3") + B("w", "grid-column:3/5") + '</div>';
         if (id === "bento") return '<div class="dash-mini" style="grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr">' + B("o", "grid-column:1/3;grid-row:1/3") + B("gd") + B("al", "grid-column:4;grid-row:1/3") + B("g") + '</div>';
         return '<div class="dash-mini"></div>';
       }
