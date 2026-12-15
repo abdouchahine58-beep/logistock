@@ -1067,6 +1067,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
          données des dépôts en colonnes de 6 lignes, séparées par un trait
          vertical. Aucun panneau latéral, aucun vide sous les colonnes. */
       .ana-stack{display:flex;flex-direction:column;gap:18px}
+      .eff-cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+      .eff-card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px 16px;text-align:left;color:var(--ink);font:inherit;min-width:130px}
+      button.eff-card{cursor:pointer}
+      .eff-card.on{border-color:var(--green);outline:2px solid var(--green)}
+      .eff-card-total{border-color:var(--green)}
+      .eff-card-val{font-size:28px;font-weight:800;line-height:1.1}
+      .eff-card-lbl{color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
+      .eff-alerts{margin-bottom:14px}
+      .eff-alert{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:10px;padding:10px 14px;margin-bottom:8px;color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer;min-height:48px;flex-wrap:wrap}
+      .eff-badge-warn{background:var(--amber);color:#3a2c00}
+      .eff-print-table{width:100%;border-collapse:collapse;font-size:12px}
+      .eff-print-table th,.eff-print-table td{border:1px solid #999;padding:4px 6px;text-align:left}
+      .eff-print-table th{background:#dae3f3}
+      .eff-actions{flex-wrap:nowrap}
       .ana-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:6px;scrollbar-width:thin}
       .ana-tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:650;cursor:pointer;min-height:42px;white-space:nowrap}
       .ana-tab:hover{border-color:var(--green)}
@@ -1339,6 +1353,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .linklike{background:none;border:none;color:var(--accent,#2563eb);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 @media print{
         @page{size:A4;margin:14mm}
+        body.printing-effectif>*{display:none !important}
+        body.printing-effectif>#printArea{display:block !important}
         body.printing-summary>*{display:none !important}
         body.printing-summary>#printArea{display:block !important}
         body.printing-summary #printArea .ps-page{border:none;padding:0;margin:0;page-break-after:always;break-after:page}
@@ -1906,6 +1922,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         { key: "analyses", label: "Analyses" },
         { key: "depots", label: "Dépôts" },
         { key: "fiche-depot", label: "Fiche dépôt" },
+        { key: "effectif", label: "Effectif" },
         { key: "plan-depot", label: "Plan du dépôt" },
         { key: "import", label: "Importer un fichier" },
         { key: "compilation", label: "Compilation du mois" },
@@ -1936,7 +1953,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
       function defaultModes(){
         var gestVis = visAllTrue(); gestVis.outils = false; gestVis.parametres = false;
         var magVis = visAllTrue();
-        ["mensuel", "analyses", "outils", "parametres", "depots", "compilation", "inv-annuel", "inv-comparaison"].forEach(function(k){ magVis[k] = false; });
+        ["mensuel", "analyses", "outils", "parametres", "depots", "compilation", "inv-annuel", "inv-comparaison", "effectif"].forEach(function(k){ magVis[k] = false; });
         return [
           { id: "chef", name: "Chef Département GDS", vis: visAllTrue() },
           { id: "gestionnaire", name: "Gestionnaire De Stock", vis: gestVis },
@@ -2026,6 +2043,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
           cinqS: {},            // 5S par dépôt : depotId -> {nettoyage:{floorId:{item:dateISO}}, audits:[{date,answers,score}], alleeMin, occupationMax}
           plansDepot: {},       // plans d'entrepôt par dépôt : depotId -> {floors:[{id,name,length,width,height}], elements:[{id,type,floorId,name,x,y,w,d,rot,color,...}]} (persisté/synchronisé/Undo)
           productIcons: {},     // pictogramme choisi manuellement par produit : clé code -> {code, icon, updatedAt} ; absent = automatique selon la désignation (persisté/synchronisé/Undo)   // capacité de stockage manuelle par dépôt : depotId -> m³ (persisté/synchronisé/Undo)      // seuils minimaux de stock par produit : clé « depotId|cléCode » -> quantité seuil (alertes de stock bas) — persisté, synchronisé, couvert par Undo
+          effectif: [],         // personnel GDS : [{id, mat, nom, prenom, dateRecrutement, poste, affectation, historique:[{date,de,vers}]}] (persisté/synchronisé/Undo)
           importMappings: [],   // formats d'import étrangers enregistrés (importateur flexible) : {id, nom, type ("gds"|"inventaire"), empreinte, config}
           history: [],          // journal d'audit local (ajouts / modifications / suppressions…)
           undoStack: [],        // pile d'annulation (façon Office) : [{label, at, data}] — instantanés des données métier avant chaque opération modifiante, 20 max
@@ -2316,6 +2334,30 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         });
         return out;
       }
+      function normalizeEffectif(list){
+        if (!Array.isArray(list)) return [];
+        var out = [], seen = {};
+        list.forEach(function(w){
+          if (!w || typeof w !== "object") return;
+          var mat = String(w.mat == null ? "" : w.mat).trim();
+          var nom = String(w.nom || "").trim();
+          if (!mat || !nom || seen[mat]) return;
+          seen[mat] = true;
+          var hist = Array.isArray(w.historique) ? w.historique.filter(function(h){ return h && typeof h === "object"; }).map(function(h){
+            return { date: String(h.date || ""), de: String(h.de || ""), vers: String(h.vers || "") };
+          }) : [];
+          out.push({
+            id: typeof w.id === "string" && w.id ? w.id : uid(),
+            mat: mat, nom: nom,
+            prenom: String(w.prenom || "").trim(),
+            dateRecrutement: /^\d{4}-\d{2}-\d{2}$/.test(String(w.dateRecrutement || "")) ? String(w.dateRecrutement) : "",
+            poste: String(w.poste || "").trim(),
+            affectation: String(w.affectation || "").trim(),
+            historique: hist
+          });
+        });
+        return out;
+      }
       function dataFromObject(d){
         var base = emptyData();
         if (!d || typeof d !== "object") return base;
@@ -2345,6 +2387,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         base.plansDepot = normalizePlansDepot(d.plansDepot);
         base.cinqS = normalizeCinqS(d.cinqS);
         base.productIcons = normalizeProductIcons(d.productIcons);
+        base.effectif = normalizeEffectif(d.effectif);
         base.importMappings = Array.isArray(d.importMappings) ? d.importMappings : [];
         base.history = Array.isArray(d.history) ? d.history : [];
         base.undoStack = Array.isArray(d.undoStack) ? d.undoStack.filter(function(e){ return e && typeof e === "object" && e.data && typeof e.data === "object"; }) : [];
@@ -2410,7 +2453,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
          zoom, rôle, PIN) ne font PAS partie des instantanés : annuler une
          opération ne les touche jamais. L'annulation elle-même n'est pas
          une opération annulable (aucun empilement lors d'une restauration). */
-      var UNDO_DATA_KEYS = ["depots","rows","imports","expeditions","inventaires","stockSnaps","stockProducts","stockSeuils","productRefs","depotCapacites","plansDepot","productIcons","cinqS","importMappings","history","closures","refs","templates","monthExports"];
+      var UNDO_DATA_KEYS = ["depots","rows","imports","expeditions","inventaires","stockSnaps","stockProducts","stockSeuils","productRefs","depotCapacites","plansDepot","productIcons","cinqS","effectif","importMappings","history","closures","refs","templates","monthExports"];
       var UNDO_MAX = 20;
       function undoSnapshotData(){
         var snap = {};
@@ -2767,6 +2810,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         camionItems: [],                           // Calcul de chargement [{ck, qty}]
         fifoDepot: "all", svDepot: "all", valDepot: "all", // FIFO / Sans vente / Valeur
         prodSearch: {},                     // Recherche produit par liste (clé vue|en-têtes|index -> texte), état d'interface seul
+        effAffManual: null, effLastGlobal: undefined, effPoste: "all", effQuery: "", effSort: "nom", effStats: false, effImportPending: null, // Effectif : filtre local (null = suit le dépôt global), poste, recherche, tri, statistiques
         ficheDepotSel: null                 // Tableau de bord : filtre rapide de période relative (jour | 7jours | mois)
       };
 
@@ -2934,6 +2978,7 @@ var QR_LIBS_GZ = {jsqr:"H4sIAEqgHmsC/9y9fXccx5Hm+7f1KVo8d23AAuGu9ypSsm+9zmrGlj2S
         if (modeVis("analyses")) h += '<button class="nav-item' + (String(ui.view).indexOf("ana-") === 0 ? " active" : "") + '" data-nav="analyses">' + ICONS.stats + 'Analyses</button>';
         if (modeVis("depots")) h += '<button class="nav-item' + (ui.view==="depots" ? " active" : "") + '" data-nav="depots">' + ICONS.db + 'Dépôts</button>';
         if (modeVis("fiche-depot")) h += '<button class="nav-item' + (ui.view==="fiche-depot" ? " active" : "") + '" data-nav="fiche-depot">' + ICONS.depot + 'Fiche dépôt</button>';
+        if (modeVis("effectif")) h += '<button class="nav-item' + (ui.view==="effectif" ? " active" : "") + '" data-nav="effectif">' + ICONS.driver + 'Effectif</button>';
         if (modeVis("plan-depot")) h += '<button class="nav-item' + (ui.view==="plan-depot" ? " active" : "") + '" data-nav="plan-depot">' + ICONS.stack + 'Plan du dépôt</button>';
         if (modeVis("import")) h += '<button class="nav-item' + (ui.view==="import" ? " active" : "") + '" data-nav="import">' + ICONS.cloud + 'Importer un fichier</button>';
         if (modeVis("compilation")) h += '<button class="nav-item' + (ui.view==="compilation" ? " active" : "") + '" data-nav="compilation">' + ICONS.stack + 'Compilation du mois</button>';
@@ -17025,6 +17070,540 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
           });
         });
       }
+      /* ================= Effectif (personnel GDS) =================
+         Liste des employés par affectation (dépôt / site) : ajout,
+         modification, suppression, transfert daté, import Excel
+         (fusion par Mat, les absents du fichier sont conservés),
+         filtres, alertes de manque (Gestionnaire / Cariste),
+         statistiques. Aucune donnée par défaut : la liste n'entre
+         que par l'import ou la saisie de l'utilisateur. Persisté,
+         sauvegardé, synchronisé et annulable comme le reste. */
+      function effAll(){ return Array.isArray(DB.effectif) ? DB.effectif : []; }
+      function effById(id){ var l = effAll(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+      function effCountBy(keyFn){
+        var m = {};
+        effAll().forEach(function(w){ var k = keyFn(w); if (!k) return; m[k] = (m[k] || 0) + 1; });
+        return m;
+      }
+      function effAffSort(a, b){
+        var na = /(\d+)/.exec(a), nb = /(\d+)/.exec(b);
+        if (na && nb && parseInt(na[1], 10) !== parseInt(nb[1], 10)) return parseInt(na[1], 10) - parseInt(nb[1], 10);
+        return a.localeCompare(b, "fr");
+      }
+      function effAffectations(){
+        var m = effCountBy(function(w){ return w.affectation; });
+        return Object.keys(m).sort(effAffSort).map(function(a){ return { nom: a, n: m[a] }; });
+      }
+      function effPostes(){
+        var m = effCountBy(function(w){ return w.poste; });
+        return Object.keys(m).sort(function(a, b){ return m[b] - m[a] || a.localeCompare(b, "fr"); })
+          .map(function(p){ return { nom: p, n: m[p] }; });
+      }
+      /* Ancienneté depuis la date de recrutement, en années et mois. */
+      function effAnciennete(iso){
+        if (!iso) return null;
+        var p = iso.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]), now = new Date();
+        if (isNaN(d.getTime()) || d > now) return null;
+        var mois = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
+        if (now.getDate() < d.getDate()) mois--;
+        if (mois < 0) mois = 0;
+        var ans = Math.floor(mois / 12), reste = mois % 12;
+        var label = ans > 0 ? (ans + " an" + (ans > 1 ? "s" : "") + (reste ? " " + reste + " mois" : "")) : (reste + " mois");
+        return { mois: mois, ans: ans, label: label };
+      }
+      /* Correspondance avec le sélecteur global de dépôt : une affectation
+         correspond au dépôt global si son premier nombre égale le numéro
+         du dépôt (dépôt « 07 » → « DEPOT 07 »), ou si les noms normalisés
+         sont identiques. Sans correspondance, aucun filtre global. */
+      function effGlobalMatch(){
+        if (!ui.depotId || ui.depotId === "all") return null;
+        var d = depotById(ui.depotId);
+        if (!d) return null;
+        var numDepot = /(\d+)/.exec(String(d.nom || ""));
+        var found = null;
+        effAffectations().forEach(function(a){
+          if (found) return;
+          if (depotMatchKey(a.nom) === depotMatchKey(d.nom)) { found = a.nom; return; }
+          var numAff = /(\d+)/.exec(a.nom);
+          if (numDepot && numAff && parseInt(numDepot[1], 10) === parseInt(numAff[1], 10)) found = a.nom;
+        });
+        return found;
+      }
+      function effActiveAff(){
+        if (ui.effLastGlobal !== ui.depotId){ ui.effLastGlobal = ui.depotId; ui.effAffManual = null; }
+        if (ui.effAffManual != null) return ui.effAffManual;
+        return effGlobalMatch() || "all";
+      }
+      function effFiltered(){
+        var aff = effActiveAff(), poste = ui.effPoste || "all";
+        var q = stripAcc(ui.effQuery || "").trim();
+        var rows = effAll().filter(function(w){
+          if (aff !== "all" && w.affectation !== aff) return false;
+          if (poste !== "all" && w.poste !== poste) return false;
+          if (q){
+            var hay = stripAcc(w.nom + " " + w.prenom + " " + w.mat + " " + w.poste + " " + w.affectation);
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+        var sort = ui.effSort || "nom";
+        rows.sort(function(a, b){
+          if (sort === "anciennete"){
+            var ma = effAnciennete(a.dateRecrutement), mb = effAnciennete(b.dateRecrutement);
+            return ((mb ? mb.mois : -1) - (ma ? ma.mois : -1)) || a.nom.localeCompare(b.nom, "fr");
+          }
+          if (sort === "date") return String(a.dateRecrutement || "9999") < String(b.dateRecrutement || "9999") ? -1 : 1;
+          if (sort === "affectation") return effAffSort(a.affectation, b.affectation) || a.nom.localeCompare(b.nom, "fr");
+          return a.nom.localeCompare(b.nom, "fr") || a.prenom.localeCompare(b.prenom, "fr");
+        });
+        return rows;
+      }
+      /* Alertes de manque : dépôts (affectations « DEPOT … ») sans
+         Gestionnaire de stock et/ou sans Cariste, calculées en direct. */
+      function effShortages(){
+        var out = [];
+        effAffectations().forEach(function(a){
+          if (!/^depot\b/.test(stripAcc(a.nom))) return;
+          var ws = effAll().filter(function(w){ return w.affectation === a.nom; });
+          var hasGest = ws.some(function(w){ return stripAcc(w.poste).indexOf("gestion") !== -1; });
+          var hasCar = ws.some(function(w){ return stripAcc(w.poste).indexOf("cariste") !== -1; });
+          if (!hasGest || !hasCar) out.push({ affectation: a.nom, n: a.n, sansGestionnaire: !hasGest, sansCariste: !hasCar });
+        });
+        return out;
+      }
+      function effChartItems(pairs){
+        var items = pairs.map(function(p, i){
+          return { label: p[0], nameShort: p[0], value: p[1], color: CMP_COLORS[i % CMP_COLORS.length], pct: 0, depotKey: "" };
+        });
+        applyShares(items);
+        return items;
+      }
+      function effStatsHTML(){
+        var postes = effPostes().map(function(p){ return [p.nom, p.n]; });
+        var affs = effAffectations().map(function(a){ return [a.nom, a.n]; });
+        var years = {};
+        effAll().forEach(function(w){ if (w.dateRecrutement) { var y = w.dateRecrutement.slice(0, 4); years[y] = (years[y] || 0) + 1; } });
+        var yearPairs = Object.keys(years).sort().map(function(y){ return [y, years[y]]; });
+        function block(title, pairs){
+          if (!pairs.length) return "";
+          return '<div class="panel" style="margin-top:14px"><h3 style="margin:0 0 10px">' + esc(title) + '</h3>' +
+            cmpColsHTML(effChartItems(pairs), chartColsStyleFor("analyses")) + '</div>';
+        }
+        return block("Répartition par poste", postes) +
+               block("Répartition par affectation", affs) +
+               block("Recrutements par année", yearPairs);
+      }
+      function renderEffectif(){
+        var all = effAll();
+        var aff = effActiveAff();
+        var rows = effFiltered();
+        var h = '<div class="page-head"><div><h2>Effectif</h2></div>' +
+          '<div class="head-actions">' +
+          '<button type="button" class="btn" id="effImportBtn">' + ICONS.imp + 'Importer Excel</button>' +
+          '<input type="file" id="effImportFile" accept=".xlsx,.xls" hidden>' +
+          '<button type="button" class="btn" id="effExportBtn">' + ICONS.dl + 'Exporter Excel</button>' +
+          '<button type="button" class="btn" id="effPrintBtn">Imprimer</button>' +
+          '<button type="button" class="btn" id="effStatsBtn" aria-pressed="' + (ui.effStats ? "true" : "false") + '">Statistiques</button>' +
+          '<button type="button" class="btn primary" id="effAddBtn">' + ICONS.plus + 'Ajouter un employé</button>' +
+          '</div></div>';
+        if (!all.length){
+          h += '<div class="panel"><div class="empty"><strong>Aucun employé</strong>' +
+            '<div style="margin-top:8px">Importez le fichier Effectif Excel ou ajoutez un employé manuellement.</div></div></div>';
+          $("main").innerHTML = h;
+          bindEffectifHead();
+          return;
+        }
+        /* Cartes de résumé (suivent les filtres actifs) */
+        var posteCounts = {};
+        rows.forEach(function(w){ if (w.poste) posteCounts[w.poste] = (posteCounts[w.poste] || 0) + 1; });
+        h += '<div class="eff-cards">' +
+          '<div class="eff-card eff-card-total"><div class="eff-card-val">' + fmt(rows.length) + '</div>' +
+          '<div class="eff-card-lbl">' + (aff === "all" ? "Employés (tous)" : "Employés — " + esc(aff)) + '</div></div>' +
+          Object.keys(posteCounts).sort(function(a, b){ return posteCounts[b] - posteCounts[a]; }).map(function(p){
+            return '<button type="button" class="eff-card' + (ui.effPoste === p ? " on" : "") + '" data-eff-poste-card="' + esc(p) + '">' +
+              '<div class="eff-card-val">' + fmt(posteCounts[p]) + '</div><div class="eff-card-lbl">' + esc(p) + '</div></button>';
+          }).join("") + '</div>';
+        /* Alertes de manque */
+        var shortages = effShortages();
+        if (shortages.length){
+          h += '<div class="panel eff-alerts"><h3 style="margin:0 0 8px">Alertes de manque</h3>' +
+            shortages.map(function(s){
+              var manque = [];
+              if (s.sansGestionnaire) manque.push("sans Gestionnaire de stock");
+              if (s.sansCariste) manque.push("sans Cariste");
+              return '<button type="button" class="eff-alert" data-eff-alert="' + esc(s.affectation) + '">' +
+                '<span class="badge eff-badge-warn">' + esc(s.affectation) + '</span>' +
+                '<span>' + esc(manque.join(" · ")) + ' (' + fmt(s.n) + ' employés)</span></button>';
+            }).join("") + '</div>';
+        }
+        /* Filtres */
+        h += '<div class="panel"><div class="filters" style="margin-bottom:12px">' +
+          '<label>Affectation<select id="effAffSel">' +
+          '<option value="all"' + (aff === "all" ? " selected" : "") + '>Toutes les affectations (' + fmt(all.length) + ')</option>' +
+          effAffectations().map(function(a){
+            return '<option value="' + esc(a.nom) + '"' + (aff === a.nom ? " selected" : "") + '>' + esc(a.nom) + ' (' + fmt(a.n) + ')</option>';
+          }).join("") + '</select></label>' +
+          '<label>Poste<select id="effPosteSel">' +
+          '<option value="all"' + ((ui.effPoste || "all") === "all" ? " selected" : "") + '>Tous les postes</option>' +
+          effPostes().map(function(p){
+            return '<option value="' + esc(p.nom) + '"' + (ui.effPoste === p.nom ? " selected" : "") + '>' + esc(p.nom) + ' (' + fmt(p.n) + ')</option>';
+          }).join("") + '</select></label>' +
+          '<label>Tri<select id="effSortSel">' +
+          [["nom", "Nom"], ["anciennete", "Ancienneté"], ["date", "Date de recrutement"], ["affectation", "Affectation"]].map(function(o){
+            return '<option value="' + o[0] + '"' + ((ui.effSort || "nom") === o[0] ? " selected" : "") + '>' + o[1] + '</option>';
+          }).join("") + '</select></label>' +
+          '<label style="flex:1;min-width:200px">Recherche<input type="search" id="effSearch" placeholder="Nom, prénom, Mat, poste…" value="' + esc(ui.effQuery || "") + '"></label>' +
+          '</div>';
+        if (ui.effAffManual != null && effGlobalMatch()){
+          h += '<div class="msub" style="margin-bottom:10px">Filtre local actif. <button type="button" class="btn ghost" id="effFollowGlobal" style="min-height:36px;padding:4px 12px">Suivre le dépôt global (' + esc(effGlobalMatch()) + ')</button></div>';
+        }
+        h += '<div class="msub" style="margin-bottom:10px">' + fmt(rows.length) + ' / ' + fmt(all.length) + ' employé(s)</div>';
+        if (!rows.length){
+          h += '<div class="empty"><strong>Aucun employé pour ces filtres</strong></div>';
+        } else {
+          h += '<div class="tbl-wrap"><table class="rep-table" data-ps="effectif"><thead><tr>' +
+            '<th>Mat</th><th>Nom</th><th>Prénom</th><th>Date de recrutement</th><th>Ancienneté</th><th>Poste</th><th>Affectation</th><th class="sticky">Actions</th>' +
+            '</tr></thead><tbody>' +
+            rows.map(function(w){
+              var anc = effAnciennete(w.dateRecrutement);
+              return '<tr><td>' + esc(w.mat) + '</td><td><strong>' + esc(w.nom) + '</strong></td><td>' + esc(w.prenom) + '</td>' +
+                '<td>' + (w.dateRecrutement ? fmtDateShort(w.dateRecrutement) + " " + w.dateRecrutement.slice(0,4) : "—") + '</td>' +
+                '<td>' + (anc ? esc(anc.label) : "—") + '</td>' +
+                '<td>' + esc(w.poste) + '</td><td>' + esc(w.affectation) + '</td>' +
+                '<td class="sticky"><div class="row-actions eff-actions">' +
+                '<button type="button" class="icon-btn" data-eff-edit="' + w.id + '" title="Modifier" aria-label="Modifier ' + esc(w.nom) + '">' + ICONS.edit + '</button>' +
+                '<button type="button" class="icon-btn" data-eff-transfer="' + w.id + '" title="Transférer" aria-label="Transférer ' + esc(w.nom) + '">' + ICONS.swap + '</button>' +
+                '<button type="button" class="icon-btn" data-eff-history="' + w.id + '" title="Historique des transferts" aria-label="Historique de ' + esc(w.nom) + '">' + ICONS.hist + '</button>' +
+                '<button type="button" class="icon-btn del" data-eff-del="' + w.id + '" title="Supprimer" aria-label="Supprimer ' + esc(w.nom) + '">' + ICONS.del + '</button>' +
+                '</div></td></tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+        h += '</div>';
+        if (ui.effStats) h += effStatsHTML();
+        $("main").innerHTML = h;
+        bindEffectifHead();
+        if (ui.effStats && typeof bindCompareCharts === "function") bindCompareCharts();
+        $("effAffSel").addEventListener("change", function(){ ui.effAffManual = this.value; render(); });
+        $("effPosteSel").addEventListener("change", function(){ ui.effPoste = this.value; render(); });
+        $("effSortSel").addEventListener("change", function(){ ui.effSort = this.value; render(); });
+        var search = $("effSearch");
+        search.addEventListener("input", function(){
+          ui.effQuery = this.value;
+          var pos = this.selectionStart;
+          render();
+          var s2 = $("effSearch");
+          if (s2){ s2.focus(); try { s2.setSelectionRange(pos, pos); } catch(e){} }
+        });
+        var follow = $("effFollowGlobal");
+        if (follow) follow.addEventListener("click", function(){ ui.effAffManual = null; render(); });
+        $("main").querySelectorAll("[data-eff-poste-card]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var p = this.getAttribute("data-eff-poste-card");
+            ui.effPoste = ui.effPoste === p ? "all" : p;
+            render();
+          });
+        });
+        $("main").querySelectorAll("[data-eff-alert]").forEach(function(b){
+          b.addEventListener("click", function(){ ui.effAffManual = this.getAttribute("data-eff-alert"); render(); window.scrollTo(0, 0); });
+        });
+        $("main").querySelectorAll("[data-eff-edit]").forEach(function(b){
+          b.addEventListener("click", function(){ effOpenForm(effById(this.getAttribute("data-eff-edit"))); });
+        });
+        $("main").querySelectorAll("[data-eff-transfer]").forEach(function(b){
+          b.addEventListener("click", function(){ effOpenTransfer(effById(this.getAttribute("data-eff-transfer"))); });
+        });
+        $("main").querySelectorAll("[data-eff-history]").forEach(function(b){
+          b.addEventListener("click", function(){ effOpenHistory(effById(this.getAttribute("data-eff-history"))); });
+        });
+        $("main").querySelectorAll("[data-eff-del]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var w = effById(this.getAttribute("data-eff-del"));
+            if (!w) return;
+            confirmModal("Supprimer l'employé",
+              w.nom + " " + w.prenom + " (Mat " + w.mat + ", " + w.affectation + ") sera retiré de l'effectif. L'opération peut être annulée avec le bouton Annuler.",
+              function(){
+                pushUndo("Suppression employé " + w.nom);
+                DB.effectif = effAll().filter(function(x){ return x.id !== w.id; });
+                logHistory("Effectif — suppression", "", "", w.affectation, w.nom + " " + w.prenom + " (Mat " + w.mat + ")");
+                save(); render();
+                toast("Employé supprimé : " + w.nom + " " + w.prenom + ".");
+              });
+          });
+        });
+      }
+      function bindEffectifHead(){
+        var add = $("effAddBtn");
+        if (add) add.addEventListener("click", function(){ effOpenForm(null); });
+        var imp = $("effImportBtn"), file = $("effImportFile");
+        if (imp && file){
+          imp.addEventListener("click", function(){ file.click(); });
+          file.addEventListener("change", function(){
+            if (this.files && this.files[0]) effImportFile(this.files[0]);
+            this.value = "";
+          });
+        }
+        var exp = $("effExportBtn");
+        if (exp) exp.addEventListener("click", effExportExcel);
+        var pr = $("effPrintBtn");
+        if (pr) pr.addEventListener("click", effPrint);
+        var st = $("effStatsBtn");
+        if (st) st.addEventListener("click", function(){ ui.effStats = !ui.effStats; render(); });
+      }
+      function effDatalistsHTML(){
+        return '<datalist id="effPostesList">' + effPostes().map(function(p){ return '<option value="' + esc(p.nom) + '">'; }).join("") + '</datalist>' +
+               '<datalist id="effAffList">' + effAffectations().map(function(a){ return '<option value="' + esc(a.nom) + '">'; }).join("") + '</datalist>';
+      }
+      function effOpenForm(w){
+        var isNew = !w;
+        w = w || { mat: "", nom: "", prenom: "", dateRecrutement: "", poste: "", affectation: effActiveAff() !== "all" ? effActiveAff() : "" };
+        openModal('<h3>' + (isNew ? "Ajouter un employé" : "Modifier l'employé") + '</h3>' +
+          '<form id="effForm"><div class="form-grid">' +
+          '<label>Mat<input id="effFMat" value="' + esc(w.mat) + '" required autocomplete="off"></label>' +
+          '<label>Nom<input id="effFNom" value="' + esc(w.nom) + '" required autocomplete="off"></label>' +
+          '<label>Prénom<input id="effFPrenom" value="' + esc(w.prenom) + '" autocomplete="off"></label>' +
+          '<label>Date de recrutement<input type="date" id="effFDate" value="' + esc(w.dateRecrutement) + '"></label>' +
+          '<label>Poste<input id="effFPoste" list="effPostesList" value="' + esc(w.poste) + '" autocomplete="off"></label>' +
+          '<label>Affectation<input id="effFAff" list="effAffList" value="' + esc(w.affectation) + '" autocomplete="off"></label>' +
+          '</div>' + effDatalistsHTML() +
+          '<div class="modal-actions"><button type="button" class="btn ghost" id="effFCancel">Annuler</button>' +
+          '<button type="submit" class="btn primary">' + (isNew ? "Ajouter" : "Enregistrer") + '</button></div></form>');
+        $("effFCancel").addEventListener("click", closeModal);
+        $("effForm").addEventListener("submit", function(e){
+          e.preventDefault();
+          var mat = $("effFMat").value.trim(), nom = $("effFNom").value.trim();
+          if (!mat || !nom){ toast("Mat et Nom sont obligatoires."); return; }
+          var dup = effAll().some(function(x){ return x.mat === mat && (isNew || x.id !== w.id); });
+          if (dup){ toast("Mat déjà utilisé : un employé porte déjà le Mat " + mat + "."); return; }
+          var data = {
+            mat: mat, nom: nom, prenom: $("effFPrenom").value.trim(),
+            dateRecrutement: $("effFDate").value || "",
+            poste: $("effFPoste").value.trim(), affectation: $("effFAff").value.trim()
+          };
+          pushUndo(isNew ? "Ajout employé " + nom : "Modification employé " + nom);
+          if (isNew){
+            if (!Array.isArray(DB.effectif)) DB.effectif = [];
+            DB.effectif.push(Object.assign({ id: uid(), historique: [] }, data));
+            logHistory("Effectif — ajout", "", "", data.affectation, nom + " " + data.prenom + " (Mat " + mat + ")");
+          } else {
+            var cur = effById(w.id);
+            if (cur.affectation !== data.affectation && data.affectation){
+              cur.historique = cur.historique || [];
+              cur.historique.push({ date: todayISO(), de: cur.affectation, vers: data.affectation });
+            }
+            Object.assign(cur, data);
+            logHistory("Effectif — modification", "", "", data.affectation, nom + " " + data.prenom + " (Mat " + mat + ")");
+          }
+          save(); closeModal(); render();
+          toast(isNew ? "Employé ajouté : " + nom + " " + data.prenom + "." : "Employé modifié : " + nom + " " + data.prenom + ".");
+        });
+        setTimeout(function(){ var f = $("effFMat"); if (f) f.focus(); }, 50);
+      }
+      function effOpenTransfer(w){
+        if (!w) return;
+        openModal('<h3>Transférer ' + esc(w.nom) + ' ' + esc(w.prenom) + '</h3>' +
+          '<div class="msub">Affectation actuelle : <strong>' + esc(w.affectation || "—") + '</strong> (Mat ' + esc(w.mat) + ')</div>' +
+          '<form id="effTransferForm"><div class="form-grid">' +
+          '<label>Nouvelle affectation<input id="effTNew" list="effAffList" required autocomplete="off" placeholder="Ex. DEPOT 03"></label>' +
+          '<label>Date du transfert<input type="date" id="effTDate" value="' + todayISO() + '"></label>' +
+          '</div>' + effDatalistsHTML() +
+          '<div class="modal-actions"><button type="button" class="btn ghost" id="effTCancel">Annuler</button>' +
+          '<button type="submit" class="btn primary">Transférer</button></div></form>');
+        $("effTCancel").addEventListener("click", closeModal);
+        $("effTransferForm").addEventListener("submit", function(e){
+          e.preventDefault();
+          var vers = $("effTNew").value.trim(), date = $("effTDate").value || todayISO();
+          if (!vers){ toast("Indiquez la nouvelle affectation."); return; }
+          if (vers === w.affectation){ toast("L'employé est déjà affecté à " + vers + "."); return; }
+          pushUndo("Transfert employé " + w.nom);
+          var de = w.affectation;
+          w.historique = w.historique || [];
+          w.historique.push({ date: date, de: de, vers: vers });
+          w.affectation = vers;
+          logHistory("Effectif — transfert", "", "", vers, w.nom + " " + w.prenom + " (Mat " + w.mat + ") : " + de + " → " + vers);
+          save(); closeModal(); render();
+          toast("Transféré : " + w.nom + " " + w.prenom + " → " + vers + ".");
+        });
+        setTimeout(function(){ var f = $("effTNew"); if (f) f.focus(); }, 50);
+      }
+      function effOpenHistory(w){
+        if (!w) return;
+        var hist = (w.historique || []).slice().sort(function(a, b){ return String(a.date) < String(b.date) ? -1 : 1; });
+        openModal('<h3>Historique — ' + esc(w.nom) + ' ' + esc(w.prenom) + '</h3>' +
+          '<div class="msub">Mat ' + esc(w.mat) + ' · ' + esc(w.poste) + ' · affectation actuelle : <strong>' + esc(w.affectation || "—") + '</strong>' +
+          (w.dateRecrutement ? ' · recruté le ' + fmtDateFr(w.dateRecrutement) : '') + '</div>' +
+          (hist.length
+            ? '<div class="tbl-wrap"><table data-ps="effectif"><thead><tr><th>Date</th><th>De</th><th>Vers</th></tr></thead><tbody>' +
+              hist.map(function(hh){
+                return '<tr><td>' + (hh.date ? fmtDateFr(hh.date) : "—") + '</td><td>' + esc(hh.de || "—") + '</td><td>' + esc(hh.vers || "—") + '</td></tr>';
+              }).join("") + '</tbody></table></div>'
+            : '<div class="empty"><strong>Aucun transfert enregistré</strong></div>') +
+          '<div class="modal-actions"><button type="button" class="btn ghost" id="effHClose">Fermer</button></div>');
+        $("effHClose").addEventListener("click", closeModal);
+      }
+      /* ---- Import Excel Effectif : en-têtes Mat/Nom détectés, affectation
+         en blanc = même groupe que la ligne précédente (cellules fusionnées),
+         fusion par Mat (mise à jour / ajout, jamais de doublon), les
+         employés absents du fichier sont conservés. ---- */
+      function effParseDateCell(v){
+        if (v == null || v === "") return "";
+        if (v instanceof Date && !isNaN(v.getTime()))
+          return v.getFullYear() + "-" + pad(v.getMonth() + 1) + "-" + pad(v.getDate());
+        var s = String(v).trim();
+        var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+        if (m) return m[1] + "-" + pad(+m[2]) + "-" + pad(+m[3]);
+        m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s);
+        if (m) return m[3] + "-" + pad(+m[2]) + "-" + pad(+m[1]);
+        return "";
+      }
+      function effParseWorkbook(wb){
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        if (!ws) return null;
+        var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+        var headIdx = -1, cols = {};
+        for (var i = 0; i < Math.min(aoa.length, 15); i++){
+          var norm = (aoa[i] || []).map(function(c){ return stripAcc(c).trim(); });
+          var hasMat = norm.some(function(c){ return c === "mat" || c.indexOf("matricule") !== -1; });
+          var hasNom = norm.some(function(c){ return c === "nom"; });
+          if (hasMat && hasNom){
+            headIdx = i;
+            norm.forEach(function(c, ci){
+              if (c === "mat" || c.indexOf("matricule") !== -1) cols.mat = ci;
+              else if (c === "nom") cols.nom = ci;
+              else if (c.indexOf("prenom") !== -1) cols.prenom = ci;
+              else if (c.indexOf("recrutement") !== -1 || c === "date") cols.date = ci;
+              else if (c.indexOf("poste") !== -1) cols.poste = ci;
+              else if (c.indexOf("affectation") !== -1 || c.indexOf("depot") !== -1) cols.affectation = ci;
+            });
+            break;
+          }
+        }
+        if (headIdx === -1 || cols.mat == null || cols.nom == null) return null;
+        var out = [], lastAff = "", seen = {};
+        for (var r = headIdx + 1; r < aoa.length; r++){
+          var row = aoa[r] || [];
+          var aff = cols.affectation != null ? String(row[cols.affectation] == null ? "" : row[cols.affectation]).trim() : "";
+          if (aff) lastAff = aff;
+          var mat = String(row[cols.mat] == null ? "" : row[cols.mat]).trim();
+          var nom = String(row[cols.nom] == null ? "" : row[cols.nom]).trim();
+          if (!mat || !nom || seen[mat]) continue;
+          seen[mat] = true;
+          out.push({
+            mat: mat, nom: nom,
+            prenom: cols.prenom != null ? String(row[cols.prenom] == null ? "" : row[cols.prenom]).trim() : "",
+            dateRecrutement: cols.date != null ? effParseDateCell(row[cols.date]) : "",
+            poste: cols.poste != null ? String(row[cols.poste] == null ? "" : row[cols.poste]).trim() : "",
+            affectation: lastAff
+          });
+        }
+        return out;
+      }
+      function effImportFile(file){
+        var reader = new FileReader();
+        reader.onload = function(e){
+          var parsed = null;
+          try {
+            var wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: true });
+            parsed = effParseWorkbook(wb);
+          } catch(err){ parsed = null; }
+          if (!parsed || !parsed.length){
+            toast("Fichier non reconnu : colonnes Mat et Nom introuvables.");
+            return;
+          }
+          var existing = {};
+          effAll().forEach(function(w){ existing[w.mat] = w; });
+          var added = parsed.filter(function(p){ return !existing[p.mat]; }).length;
+          var updated = parsed.length - added;
+          var absent = effAll().filter(function(w){ return !parsed.some(function(p){ return p.mat === w.mat; }); }).length;
+          ui.effImportPending = parsed;
+          openModal('<h3>Importer l\'effectif</h3>' +
+            '<div class="msub">' + esc(file.name) + ' : <strong>' + fmt(parsed.length) + ' employé(s)</strong> lus.<br>' +
+            'Nouveaux : <strong>' + fmt(added) + '</strong> · Mis à jour (même Mat) : <strong>' + fmt(updated) + '</strong>.<br>' +
+            'Les employés absents du fichier (' + fmt(absent) + ') sont <strong>conservés</strong> — aucun n\'est supprimé par l\'import.</div>' +
+            '<div class="modal-actions"><button type="button" class="btn ghost" id="effImpCancel">Annuler</button>' +
+            '<button type="button" class="btn primary" id="effImpConfirm">Importer</button></div>');
+          $("effImpCancel").addEventListener("click", function(){ ui.effImportPending = null; closeModal(); });
+          $("effImpConfirm").addEventListener("click", function(){
+            var list = ui.effImportPending || [];
+            ui.effImportPending = null;
+            pushUndo("Import effectif Excel");
+            if (!Array.isArray(DB.effectif)) DB.effectif = [];
+            var byMat = {};
+            DB.effectif.forEach(function(w){ byMat[w.mat] = w; });
+            var nAdd = 0, nUpd = 0;
+            list.forEach(function(p){
+              var cur = byMat[p.mat];
+              if (cur){
+                if (cur.affectation !== p.affectation && p.affectation){
+                  cur.historique = cur.historique || [];
+                  cur.historique.push({ date: todayISO(), de: cur.affectation, vers: p.affectation });
+                }
+                cur.nom = p.nom; cur.prenom = p.prenom;
+                cur.dateRecrutement = p.dateRecrutement; cur.poste = p.poste;
+                if (p.affectation) cur.affectation = p.affectation;
+                nUpd++;
+              } else {
+                var w = Object.assign({ id: uid(), historique: [] }, p);
+                DB.effectif.push(w);
+                byMat[p.mat] = w;
+                nAdd++;
+              }
+            });
+            logHistory("Effectif — import Excel", "", "", "", file.name + " : " + nAdd + " ajouté(s), " + nUpd + " mis à jour");
+            save(); closeModal(); render();
+            toast("Import terminé : " + nAdd + " ajouté(s), " + nUpd + " mis à jour.");
+          });
+        };
+        reader.onerror = function(){ toast("Lecture du fichier impossible."); };
+        reader.readAsArrayBuffer(file);
+      }
+      function effExportExcel(){
+        var rows = effFiltered();
+        if (!rows.length){ toast("Aucun employé à exporter pour ces filtres."); return; }
+        var aoa = [["N°", "Mat", "Nom", "Prénom", "Date Recrutement", "Poste", "AFFECTATION"]];
+        rows.forEach(function(w, i){
+          var d = null;
+          if (w.dateRecrutement){
+            var p = w.dateRecrutement.split("-");
+            d = new Date(+p[0], +p[1] - 1, +p[2]);
+          }
+          aoa.push([i + 1, isNaN(Number(w.mat)) ? w.mat : Number(w.mat), w.nom, w.prenom, d, w.poste, w.affectation]);
+        });
+        var ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true });
+        ws["!cols"] = [{ wch: 6 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 18 }, { wch: 26 }, { wch: 20 }];
+        for (var r = 2; r <= aoa.length; r++){
+          var cell = ws["E" + r];
+          if (cell && cell.v instanceof Date) cell.z = "dd/mm/yyyy";
+        }
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Effectif");
+        var aff = effActiveAff();
+        var fname = "Effectif_GDS" + (aff !== "all" ? "_" + aff.replace(/[^A-Za-z0-9]+/g, "_") : "") + "_" + todayISO() + ".xlsx";
+        var buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+        triggerDownloadBlob(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), fname);
+        toast("Fichier exporté : " + fname + " (" + fmt(rows.length) + " employé(s)).");
+      }
+      function effPrint(){
+        var rows = effFiltered();
+        if (!rows.length){ toast("Aucun employé à imprimer pour ces filtres."); return; }
+        var aff = effActiveAff();
+        var title = "Effectif GDS" + (aff !== "all" ? " — " + aff : "") +
+          ((ui.effPoste && ui.effPoste !== "all") ? " — " + ui.effPoste : "");
+        var html = '<div class="ps-page eff-print"><h2 style="margin:0 0 4px">' + esc(title) + '</h2>' +
+          '<div style="color:#555;margin-bottom:12px">' + fmt(rows.length) + ' employé(s) · ' + fmtDateFr(todayISO()) + '</div>' +
+          '<table class="eff-print-table"><thead><tr><th>N°</th><th>Mat</th><th>Nom</th><th>Prénom</th><th>Date de recrutement</th><th>Ancienneté</th><th>Poste</th><th>Affectation</th></tr></thead><tbody>' +
+          rows.map(function(w, i){
+            var anc = effAnciennete(w.dateRecrutement);
+            return '<tr><td>' + (i + 1) + '</td><td>' + esc(w.mat) + '</td><td>' + esc(w.nom) + '</td><td>' + esc(w.prenom) + '</td>' +
+              '<td>' + (w.dateRecrutement ? fmtDateFr(w.dateRecrutement) : "—") + '</td><td>' + (anc ? esc(anc.label) : "—") + '</td>' +
+              '<td>' + esc(w.poste) + '</td><td>' + esc(w.affectation) + '</td></tr>';
+          }).join("") + '</tbody></table></div>';
+        $("printArea").innerHTML = html;
+        document.body.classList.add("printing-effectif");
+        var done = function(){ document.body.classList.remove("printing-effectif"); window.removeEventListener("afterprint", done); };
+        window.addEventListener("afterprint", done);
+        setTimeout(done, 120000);
+        try { window.print(); } catch(e){ done(); }
+      }
       function render(){
         /* Un re-rendu détruit une éventuelle surcouche « plein écran » de
            disque (elle vit dans le contenu re-rendu) : ne jamais laisser le
@@ -17077,6 +17656,7 @@ $("main").querySelectorAll("[data-resume]").forEach(function(b){ b.addEventListe
         else if (ui.view === "etiquettes-emplacements") renderEtiquettesEmplacements();
         else if (ui.view === "calcul-camion") renderCalculCamion();
         else if (ui.view === "references-produits") renderReferencesProduits();
+        else if (ui.view === "effectif") renderEffectif();
         else if (ui.view === "parametres") renderParametres();
         injectAnaTabs();
         bindRefGoButtons();
